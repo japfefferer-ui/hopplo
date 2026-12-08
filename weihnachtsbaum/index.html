@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weihnachtsbaum aus Zahlen</title>
+<meta name="claude:search" content="Ein animierter 3D-Weihnachtsbaum aus echten Ziffern von π, e, φ, √2 oder den Primzahlen, angeordnet im goldenen Winkel. Lichter an Primzahl-Stellen, Kugeln an Quadratzahl-Stellen, eine Lichterkette als Sinuswelle, ein Stern im goldenen Schnitt, Koch-Schneeflocken und Nordlicht. Wischen dreht den Baum, Tippen schickt eine Lichtwelle, eine Formelansicht erklärt die Mathematik. Generative Kunst, Mathe-Weihnachtskarte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: still und festlich, eine klare Winternacht voller Rechenzauber
+   IDEA: ein Lichterbaum aus echten Nachkommastellen, wie eine Formelsammlung, die leuchtet
+   PICTURE: rotierender Kegel aus Ziffern im goldenen Winkel, Lichter, Kugeln, Stern, Koch-Schnee, Nordlicht
+   COLOUR and TYPE: Nachtblau, Tannengrün, Kerzengold; Fraunces kursiv für Titel und Formeln
+   LAYOUT: Vollbild-Canvas, Titel und Zahlenwahl unten, Formeln als ausklappbares Blatt */
+:root{color-scheme:dark;--bg:#030614;--ink:#f4ecd8;--dim:#9aa7c9;--gold:#ffd27a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sat{position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);pointer-events:none;visibility:hidden}
+.hint{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;margin:0;padding:0 16px;text-align:center;color:var(--dim);font-size:13px;pointer-events:none;transition:opacity 1.2s}
+@media (max-height:520px){.hint{display:none}}
+</style>
+<canvas id="c" role="img" aria-label="Ein sich drehender Weihnachtsbaum aus leuchtenden Ziffern, mit Lichterkette, Kugeln, Stern, Schnee und Nordlicht"></canvas>
+<div id="sat"></div>
+<p class="hint" id="hint">Wischen dreht den Baum · Tippen schickt eine Lichtwelle</p>
+
+<style>
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px calc(env(safe-area-inset-bottom) + 14px);text-align:center;pointer-events:none}
+h1{margin:0;font:italic 300 clamp(30px,7.4vw,50px)/1.08 Fraunces,Georgia,serif;text-wrap:balance;text-shadow:0 0 24px rgba(255,205,120,.45)}
+.lbl{margin:0;color:var(--dim);font-size:13px;min-height:19px}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px;pointer-events:auto}
+.bar button{min-width:48px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);font:italic 400 21px/1 Fraunces,Georgia,serif;cursor:pointer;transition:border-color .25s,color .25s,background .25s,box-shadow .25s}
+.bar button:hover{border-color:rgba(255,255,255,.35)}
+.bar button[aria-pressed=true],.bar .fx[aria-expanded=true]{border-color:rgba(255,210,122,.85);color:var(--gold);background:rgba(255,210,122,.1);box-shadow:0 0 18px rgba(255,196,100,.3)}
+.bar button:focus-visible,.x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bar .fx{font-style:normal;font-size:19px;margin-left:4px}
+@media (max-height:520px){h1,.lbl{display:none}}
+</style>
+<section class="ui" id="ui">
+  <h1>Frohe Weihnachten</h1>
+  <p class="lbl" id="lbl" aria-live="polite"></p>
+  <nav class="bar" aria-label="Zahl für den Baum wählen">
+    <button data-m="pi" aria-pressed="true" aria-label="Kreiszahl Pi">π</button>
+    <button data-m="e" aria-pressed="false" aria-label="Eulersche Zahl e">e</button>
+    <button data-m="phi" aria-pressed="false" aria-label="Goldener Schnitt Phi">φ</button>
+    <button data-m="sqrt2" aria-pressed="false" aria-label="Wurzel aus 2">√2</button>
+    <button data-m="primes" aria-pressed="false" aria-label="Primzahlen">ℙ</button>
+    <button class="fx" id="fx" aria-expanded="false" aria-controls="info" aria-label="Formeln anzeigen">∑</button>
+  </nav>
+</section>
+
+<style>
+.info{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);width:min(560px,calc(100% - 20px));max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 100px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translate(-50%,14px);opacity:0;visibility:hidden;transition:opacity .3s,transform .3s,visibility 0s .3s;background:rgba(7,12,32,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 18px 6px;-webkit-user-select:text;user-select:text}
+.info.open{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s,transform .3s}
+.info h2{margin:0 44px 8px 0;font:italic 400 24px/1.2 Fraunces,Georgia,serif;color:var(--gold)}
+.row{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.f{font:italic 400 18px/1.4 Fraunces,Georgia,"Times New Roman",serif;color:#fff1d2;overflow-wrap:anywhere}
+.f sub{font-size:.68em}
+.row p{margin:3px 0 0;color:#bcc6e2;font-size:14px;line-height:1.45}
+.x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--dim);font-size:28px;line-height:1;cursor:pointer;border-radius:22px}
+</style>
+<aside class="info" id="info" aria-label="Die Mathematik hinter dem Baum">
+  <button class="x" id="x" aria-label="Formeln schließen">×</button>
+  <h2>So rechnet der Baum</h2>
+  <div class="row"><div class="f" id="srcF"></div><p id="srcP"></p></div>
+  <div class="row"><div class="f">θ<sub>n</sub> = n · 137,508°</div><p>Jede Ziffer rückt um den goldenen Winkel weiter. Darum sitzen die Zahlen wie die Kerne in einer Sonnenblume.</p></div>
+  <div class="row"><div class="f">h<sub>n</sub> = √(n / N)</div><p>Durch die Wurzel liegen die Ziffern überall gleich dicht, an der Spitze genauso wie unten.</p></div>
+  <div class="row"><div class="f">r<sub>n</sub> = R · h<sub>n</sub> · (0,7 + 0,3 · s)<br>s = 1 − {5 · (1 − h<sub>n</sub>)}</div><p>Eine Sägezahnfunktion baut daraus fünf Etagen wie bei einer echten Tanne. {x} ist der Nachkommaanteil von x.</p></div>
+  <div class="row"><div class="f">n ∈ ℙ ⇒ Licht</div><p>Wo die Nummer der Stelle eine Primzahl ist, brennt ein Licht. Nach unten werden Primzahlen seltener, also auch die Lichter.</p></div>
+  <div class="row"><div class="f">n = k² ⇒ Kugel</div><p>Die Kugeln hängen an den Quadratzahlen, die Zahl steht jeweils drauf. Weil √(k² / N) = k / √N ist, hängen sie in exakt gleichen Höhenabständen.</p></div>
+  <div class="row"><div class="f">b = (½ + ½ · sin(24π·u − 4t))³</div><p>Die Lichterkette ist eine Spirale um den Baum, u läuft von 0 oben bis 1 unten. Das Lauflicht ist eine Sinuswelle, die langsam nach unten wandert.</p></div>
+  <div class="row"><div class="f">r<sub>innen</sub> = r<sub>außen</sub> / φ²</div><p>Der Stern hat genau die Proportionen des goldenen Schnitts.</p></div>
+  <div class="row"><div class="f">D = log 4 / log 3 ≈ 1,26</div><p>Die Schneeflocken sind Koch-Kurven, also Fraktale. Ihr Rand wäre unendlich lang, die Fläche bleibt trotzdem endlich.</p></div>
+  <div class="row"><div class="f">(r, θ)</div><p>Der Boden ist ein Polarkoordinatensystem, das sich mit dem Baum dreht.</p></div>
+  <div class="row"><div class="f">y = a·sin(kx + ωt) + b·sin(k₂x − ω₂t)</div><p>Das Nordlicht oben besteht aus zwei überlagerten Sinuswellen.</p></div>
+</aside>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2,GA=Math.PI*(3-Math.sqrt(5));
+const FONT='Fraunces, Georgia, "Times New Roman", serif';
+const GF=48,P=2700,R0=0.8,TIERS=5,GY=-1.28,SY=1.13,RING=0.34,CAM=6,TURNS=6.5,RL=2.1,AUTO=RM?0:0.28;
+
+/* ---------- echte Ziffern, mit BigInt selbst berechnet ---------- */
+const sieve=n=>{const a=new Uint8Array(n+1).fill(1);a[0]=a[1]=0;for(let i=2;i*i<=n;i++)if(a[i])for(let j=i*i;j<=n;j+=i)a[j]=0;return a};
+const isP=sieve(12000),PRIMES=[];for(let i=2;i<=12000;i++)if(isP[i])PRIMES.push(i);
+const SQ=[];for(let k=6;k*k<=2400;k++)SQ.push(k);const SQI=new Map(SQ.map((k,i)=>[k*k,i]));
+function atanInv(x,one){const X=BigInt(x),X2=X*X;let p=one/X,s=p,k=1n,neg=true;while(p>0n){p/=X2;const t=p/(2n*k+1n);s=neg?s-t:s+t;neg=!neg;k++}return s}
+function isqrt(n){if(n<2n)return n;let x=1n<<BigInt((n.toString(2).length>>1)+1);for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}}
+const cache={};
+function digitsOf(key){
+  if(cache[key])return cache[key];
+  const one=10n**BigInt(P+10);let s;
+  if(key==='pi')s=(16n*atanInv(5,one)-4n*atanInv(239,one)).toString();
+  else if(key==='e'){let t=one,sum=one,k=1n;while(t>0n){t/=k;sum+=t;k++}s=sum.toString()}
+  else if(key==='phi')s=((one+isqrt(5n*one*one))/2n).toString();
+  else if(key==='sqrt2')s=isqrt(2n*one*one).toString();
+  else{s='';for(const p of PRIMES){s+=p;if(s.length>=P)break}}
+  s=s.slice(0,P);
+  const d=new Uint8Array(s.length);for(let i=0;i<s.length;i++)d[i]=s.charCodeAt(i)-48;
+  return cache[key]={s,d};
+}
+function lastPrime(n){let len=0,last=2;for(const p of PRIMES){const l=String(p).length;if(len+l>n)break;len+=l;last=p}return last}
+
+const MODES={
+  pi:{sym:'π',lights:['#ffd27a','#ff6a55','#fff0c8'],baub:['#e3403b','#e9b844','#3d74e0'],
+    f:'π = 16·arctan(1/5) − 4·arctan(1/239)',p:'Die Ziffern sind echt. Dein Gerät rechnet sie beim Start selbst aus, mit der Formel von John Machin aus dem Jahr 1706.'},
+  e:{sym:'e',lights:['#bfe6ff','#ffffff','#78c2ff'],baub:['#9fb3cc','#4f9dff','#d9e8ff'],
+    f:'e = 1 + 1/1! + 1/2! + 1/3! + …',p:'Die Ziffern sind echt. Dein Gerät addiert die Reihe so lange, bis alle 2.700 Stellen stimmen.'},
+  phi:{sym:'φ',lights:['#ffc95c','#ffa62b','#fff0c0'],baub:['#d4921c','#f0cf6a','#b5601d'],
+    f:'φ = (1 + √5) / 2',p:'Die Ziffern sind echt. Die Wurzel aus 5 zieht dein Gerät mit dem Newton-Verfahren.'},
+  sqrt2:{sym:'√2',lights:['#ff9bd4','#c4a0ff','#ffe0f1'],baub:['#c2479a','#8b66ee','#eea4d6'],
+    f:'x ← (x + 2/x) / 2',p:'Das Heron-Verfahren: Jeder Durchlauf verdoppelt ungefähr die Zahl der richtigen Stellen.'},
+  primes:{sym:'ℙ',lights:['#ff6b6b','#ffd166','#6bd6ff','#8ff07a'],baub:['#ff5757','#ffcf3a','#3aaeff','#6fdc5f'],
+    f:'2 3 5 7 11 13 17 19 23 29 …',p:'Alle Primzahlen hintereinander geschrieben, gefunden mit dem Sieb des Eratosthenes.'}
+};
+
+/* ---------- Sprites: alles einmal vorzeichnen, dann nur noch stempeln ---------- */
+const rgbOf=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const rgba=(h,a)=>{const[r,g,b]=rgbOf(h);return`rgba(${r},${g},${b},${a})`};
+const tint=(h,t)=>{const[r,g,b]=rgbOf(h),f=v=>Math.round(v+(255-v)*t);return`rgb(${f(r)},${f(g)},${f(b)})`};
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+function glyph(ch,col,core,glow,ital,wt){
+  const font=`${ital?'italic ':''}${wt||400} ${GF}px ${FONT}`,m=cnv(2,2).getContext('2d');m.font=font;
+  const tw=m.measureText(ch).width,pad=Math.ceil(glow*1.8)+3;
+  const c=cnv(tw+pad*2,GF*1.2+pad*2),x=c.getContext('2d'),X=c.width/2,Y=c.height/2+GF*.06;
+  x.font=font;x.textAlign='center';x.textBaseline='middle';
+  x.shadowColor=col;x.shadowBlur=glow;x.fillStyle=col;x.fillText(ch,X,Y);x.fillText(ch,X,Y);
+  x.shadowBlur=0;x.fillStyle=core;x.fillText(ch,X,Y);
+  return{c,w:c.width,h:c.height};
+}
+function dot(col,size,hot){
+  const c=cnv(size,size),x=c.getContext('2d'),m=size/2,g=x.createRadialGradient(m,m,0,m,m,m);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(hot?.1:.06,rgba(col,1));
+  g.addColorStop(hot?.3:.32,rgba(col,.3));g.addColorStop(1,rgba(col,0));
+  x.fillStyle=g;x.fillRect(0,0,size,size);return{c,w:size,h:size};
+}
+function lightGlyph(ch,col){
+  const s=GF*2.7,c=cnv(s,s),x=c.getContext('2d'),m=s/2,g=x.createRadialGradient(m,m,0,m,m,m);
+  g.addColorStop(0,rgba(col,.7));g.addColorStop(.3,rgba(col,.25));g.addColorStop(1,rgba(col,0));
+  x.fillStyle=g;x.fillRect(0,0,s,s);
+  x.font=`600 ${GF}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';
+  x.shadowColor=col;x.shadowBlur=12;x.fillStyle=tint(col,.4);x.fillText(ch,m,m+GF*.06);
+  x.shadowBlur=0;x.fillStyle=tint(col,.85);x.fillText(ch,m,m+GF*.06);
+  return{c,w:c.width,h:c.height};
+}
+function bauble(col,label){
+  const s=GF*3.3,c=cnv(s,s),x=c.getContext('2d'),m=s/2,R=GF*1.25;
+  let g=x.createRadialGradient(m,m,R*.7,m,m,m);g.addColorStop(0,rgba(col,.42));g.addColorStop(1,rgba(col,0));
+  x.fillStyle=g;x.fillRect(0,0,s,s);
+  x.fillStyle='rgba(255,226,160,.85)';x.fillRect(m-R*.17,m-R*1.14,R*.34,R*.2);
+  g=x.createRadialGradient(m-R*.38,m-R*.42,R*.04,m,m,R);
+  g.addColorStop(0,tint(col,.92));g.addColorStop(.22,tint(col,.3));g.addColorStop(.75,rgba(col,.8));g.addColorStop(1,rgba(col,.35));
+  x.fillStyle=g;x.beginPath();x.arc(m,m,R,0,TAU);x.fill();
+  x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1.5;x.stroke();
+  const fs=R*(label.length<3?.8:.66);
+  x.font=`600 ${fs}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='rgba(255,250,236,.95)';x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=3;x.fillText(label,m,m+fs*.06);
+  return{c,w:c.width,h:c.height};
+}
+function koch(it){
+  let p=[[0,-1],[.8660254,.5],[-.8660254,.5]];
+  for(let k=0;k<it;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=(b[0]-a[0])/3,dy=(b[1]-a[1])/3,p1=[a[0]+dx,a[1]+dy];q.push(a,p1,[p1[0]+dx*.5+dy*.8660254,p1[1]-dx*.8660254+dy*.5],[a[0]+2*dx,a[1]+2*dy])}p=q}
+  const s=120,c=cnv(s,s),x=c.getContext('2d'),m=s/2;
+  const path=(r,rot)=>{const cs=Math.cos(rot),sn=Math.sin(rot);x.beginPath();p.forEach((v,i)=>{const X=m+(v[0]*cs-v[1]*sn)*r,Y=m+(v[0]*sn+v[1]*cs)*r;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()};
+  x.shadowColor='rgba(185,212,255,.9)';x.shadowBlur=6;
+  path(s*.42,0);x.fillStyle='rgba(205,225,255,.14)';x.fill();x.strokeStyle='rgba(236,245,255,.95)';x.lineWidth=1.7;x.stroke();
+  path(s*.18,Math.PI/6);x.strokeStyle='rgba(236,245,255,.55)';x.lineWidth=1.2;x.stroke();
+  return{c,w:s,h:s};
+}
+function flare(){
+  const s=512,c=cnv(s,s),x=c.getContext('2d'),m=s/2;
+  for(const v of[0,1]){const g=v?x.createLinearGradient(0,0,0,s):x.createLinearGradient(0,0,s,0);
+    g.addColorStop(0,'rgba(255,236,190,0)');g.addColorStop(.5,'rgba(255,246,222,.95)');g.addColorStop(1,'rgba(255,236,190,0)');
+    x.fillStyle=g;if(v)x.fillRect(m-1.5,0,3,s);else x.fillRect(0,m-1.5,s,3)}
+  const g=x.createRadialGradient(m,m,0,m,m,s*.2);g.addColorStop(0,'rgba(255,248,226,.85)');g.addColorStop(.25,'rgba(255,214,140,.3)');g.addColorStop(1,'rgba(255,200,120,0)');
+  x.fillStyle=g;x.fillRect(0,0,s,s);
+  return{c,w:s,h:s};
+}
+function strip(col){const c=cnv(4,128),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,rgba(col,0));g.addColorStop(.55,rgba(col,.4));g.addColorStop(.9,rgba(col,1));g.addColorStop(1,rgba(col,0));x.fillStyle=g;x.fillRect(0,0,4,128);return c}
+
+const SYMS=['π','∑','∞','√','∫','φ','e','∂','∆','θ','λ','∏','i','≈'];
+let spr={},thS=null,oldS=null,ringC={};
+function baseSprites(){
+  spr.body=[];spr.trunk=[];
+  for(let d=0;d<10;d++){
+    spr.body.push(glyph(String(d),`hsl(${120+d*4},70%,${42+d*3}%)`,`hsl(${124+d*4},90%,${80+d}%)`,12));
+    spr.trunk.push(glyph(String(d),'hsl(26,55%,32%)','hsl(32,65%,62%)',6));
+  }
+  spr.spark=dot('#ffe3a0',GF*2.4,false);spr.snow=dot('#ffffff',32,false);spr.big=dot('#ffd27a',256,false);
+  spr.koch=[koch(2),koch(3),koch(4)];
+  spr.sym=SYMS.map(ch=>glyph(ch,'#a9c4ff','#f2f6ff',6,true,400));
+  spr.flare=flare();spr.aur=[strip('#36e8b0'),strip('#8b6cff')];
+  ringC={};
+}
+function themeSprites(th){
+  const light=[],bulb=[],baub=[];
+  th.lights.forEach(col=>{for(let d=0;d<10;d++)light.push(lightGlyph(String(d),col));bulb.push(dot(col,GF*2.2,true))});
+  SQ.forEach((k,i)=>baub.push(bauble(th.baub[i%th.baub.length],k+'²')));
+  return{light,bulb,baub,nc:th.lights.length};
+}
+const ringGlyph=ch=>ringC[ch]||(ringC[ch]=glyph(ch,'#ffcf86','#fff6e2',7,false,400));
+
+/* ---------- Zustand ---------- */
+let W=0,H=0,dpr=1,S=200,cx=0,cy=0,gs=11,N=0,area0=1,uiTop=9999;
+let time=RM?30:0,last=0,dt=0;
+let yaw=0.6,yawV=AUTO,pitch=0.17,ringRot=0,spin=0,swT=-99,ringT=-99,starFx=-99;
+let cP=1,sP=0,cY=1,sY=0;
+let modeKey='pi',theme=MODES.pi,cur=null,prevCur=null;
+let tree=null,gar=null,trk=null,ringTxt='',ringOld='';
+let flakes=[],stars=[],skyGrad=null,met=null,metNext=RM?1e9:5+Math.random()*6;
+const rip=[],pr={x:0,y:0,f:1};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const easeBack=x=>1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);
+function proj(x,y,z){const y2=y*cP-z*sP,z2=y*sP+z*cP,f=CAM/(CAM-z2);pr.x=cx+x*S*f;pr.y=cy-y2*S*f;pr.f=f}
+function blit(sp,x,y,k){const w=sp.w*k,h=sp.h*k;ctx.drawImage(sp.c,x-w/2,y-h/2,w,h)}
+function blitS(sp,x,y,s){const h=s*sp.h/sp.w;ctx.drawImage(sp.c,x-s/2,y-h/2,s,h)}
+
+/* ---------- Geometrie: goldener Winkel auf einem Kegel mit Etagen ---------- */
+function buildTree(n){
+  N=n;
+  const t={c:new Float32Array(n),s:new Float32Array(n),r:new Float32Array(n),y:new Float32Array(n),h:new Float32Array(n),
+    kind:new Uint8Array(n),fi:new Uint8Array(n),lc:new Uint8Array(n),ph:new Float32Array(n),w:new Float32Array(n),
+    ts:new Float32Array(n),d:new Uint8Array(n),pd:new Uint8Array(n),prev:false};
+  for(let i=0;i<n;i++){
+    const k=i+1,h=Math.sqrt(k/n),th=k*GA,u=TIERS*(1-h),sw=1-(u-Math.floor(u)),fib=SQI.has(k);
+    let r=R0*h*(0.7+0.3*sw),y=1-2*h-0.05*sw*sw*h;
+    if(fib){r=r*1.05+0.012;y-=0.015}
+    t.c[i]=Math.cos(th);t.s[i]=Math.sin(th);t.r[i]=r;t.y[i]=y;t.h[i]=h;
+    t.kind[i]=fib?2:(isP[k]?1:0);t.fi[i]=fib?SQI.get(k):0;t.lc[i]=(k*7)%12;
+    t.ph[i]=Math.random()*TAU;t.w[i]=1.2+Math.random()*2.3;t.ts[i]=-1;
+  }
+  tree=t;
+  const M=Math.round(clamp(S*0.62,90,200));
+  gar={n:M,c:new Float32Array(M),s:new Float32Array(M),r:new Float32Array(M),y:new Float32Array(M),u:new Float32Array(M)};
+  for(let j=0;j<M;j++){
+    const s=0.03+0.97*j/(M-1),th=TURNS*TAU*s,u=TIERS*(1-s),sw=1-(u-Math.floor(u));
+    gar.c[j]=Math.cos(th);gar.s[j]=Math.sin(th);gar.r[j]=R0*s*(0.7+0.3*sw)*1.06+0.012;gar.y[j]=1-2*s-0.05*sw*sw*s-0.01;gar.u[j]=s;
+  }
+  const per=Math.max(8,Math.round(TAU*0.11*S/(gs*0.9))),rows=Math.max(3,Math.round(0.26*S/(gs*1.05))),tn=per*rows;
+  trk={n:tn,c:new Float32Array(tn),s:new Float32Array(tn),y:new Float32Array(tn)};
+  for(let q=0;q<rows;q++)for(let p=0;p<per;p++){const j=q*per+p,a=(p+(q%2)*0.5)/per*TAU;trk.c[j]=Math.cos(a);trk.s[j]=Math.sin(a);trk.y[j]=-1.02-(q+0.5)/rows*0.26}
+}
+function makeRing(){
+  const M=Math.max(24,Math.floor(TAU*RING*S/(gs*0.9*0.75)));
+  let s;
+  if(modeKey==='primes'){s='ℙ = {2';for(let i=1;i<PRIMES.length;i++){const a=', '+PRIMES[i];if(s.length+a.length>M-9)break;s+=a}s+=', …}'}
+  else s=`${theme.sym} = ${cur.s[0]},${cur.s.slice(1,M)}`.slice(0,M-4)+'…';
+  return s+' · ';
+}
+function updateLabel(){$('lbl').textContent=modeKey==='primes'?`Aus allen Primzahlen bis ${lastPrime(N).toLocaleString('de-DE')}`:`Aus den ersten ${N.toLocaleString('de-DE')} Stellen von ${theme.sym}`}
+function setMode(key,intro){
+  prevCur=cur;cur=digitsOf(key);modeKey=key;theme=MODES[key];
+  oldS=thS;thS=themeSprites(theme);swT=time;
+  const t=tree,d=cur.d;
+  t.pd.set(t.d);t.prev=!intro;
+  for(let i=0;i<N;i++){t.d[i]=d[i%d.length];t.ts[i]=RM?time-1:time+(intro?0.3+t.h[i]*2.1:0.08+t.h[i]*0.9)}
+  ringOld=ringTxt;ringTxt=makeRing();ringT=intro?-99:time;
+  updateLabel();$('srcF').textContent=theme.f;$('srcP').textContent=theme.p;
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===key)));
+}
+
+/* ---------- Layout ---------- */
+function makeSnow(){
+  const A=W*H,nd=Math.round(clamp(A/8500,40,170)),nk=Math.round(clamp(A/40000,7,26)),ns=Math.round(clamp(A/52000,5,20));
+  flakes=[];
+  const add=(t,n)=>{for(let i=0;i<n;i++){const near=Math.random()<0.38;flakes.push({t,near,
+    v:t===1?(Math.random()*3)|0:t===2?(Math.random()*SYMS.length)|0:0,x:Math.random()*W,y:Math.random()*H,
+    sz:t===0?(near?1.8+Math.random()*2:0.7+Math.random()*1.2):t===1?(near?17+Math.random()*13:8+Math.random()*7):(near?15+Math.random()*9:10+Math.random()*5),
+    vy:near?30+Math.random()*26:11+Math.random()*13,sa:6+Math.random()*16,sw:0.4+Math.random()*1.1,ph:Math.random()*TAU,
+    rot:Math.random()*TAU,vr:(Math.random()-0.5)*1.2,a:t===0?(near?0.75:0.45):t===1?(near?0.85:0.5):(near?0.42:0.26)})}};
+  add(0,nd);add(1,nk);add(2,ns);
+}
+function makeStars(){const n=Math.round(clamp(W*H/2600,80,260));stars=[];for(let i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.pow(Math.random(),1.5)*H*0.85,s:0.5+Math.random()*1.3,a:0.25+Math.random()*0.6,w:0.6+Math.random()*2.2,p:Math.random()*TAU})}
+function layout(){
+  W=innerWidth;H=innerHeight;
+  let d=Math.min(window.devicePixelRatio||1,2);if(W*H*d*d>4.4e6)d=Math.sqrt(4.4e6/(W*H));dpr=d;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const top=($('sat').offsetHeight||0)+(H<520?12:40),bot=$('ui').offsetHeight+6;uiTop=H-bot;const avail=Math.max(200,H-top-bot);
+  S=Math.min(avail/2.7,W/1.8);gs=clamp(S*0.048,9,17);
+  cx=W/2;cy=top+(avail-2.62*S)/2+1.34*S;
+  skyGrad=ctx.createLinearGradient(0,0,0,H);skyGrad.addColorStop(0,'#01030b');skyGrad.addColorStop(.55,'#050d24');skyGrad.addColorStop(1,'#0b1736');
+  const want=Math.round(clamp(4.5*S*S/(gs*gs*1.15),300,2400));
+  if(!tree||Math.abs(want-N)/N>0.08){
+    buildTree(want);
+    if(cur){const dd=cur.d;for(let i=0;i<N;i++){tree.d[i]=dd[i%dd.length];tree.ts[i]=-1}tree.prev=true;ringTxt=makeRing();updateLabel()}
+  }
+  const A=W*H;if(!flakes.length||Math.abs(A-area0)/area0>0.25){makeSnow();makeStars();area0=A}
+}
+
+/* ---------- Zeichnen ---------- */
+function drawSky(){
+  ctx.fillStyle='#e9f0ff';const T=RM?0:time;
+  for(const s of stars){ctx.globalAlpha=s.a*(0.55+0.45*Math.sin(T*s.w+s.p));ctx.fillRect(s.x,s.y,s.s,s.s)}
+}
+function drawMeteor(){
+  if(!met&&time>metNext){const a=0.45+Math.random()*0.35;met={x:Math.random()*W*0.7,y:Math.random()*H*0.22,vx:Math.cos(a)*W*0.9,vy:Math.sin(a)*W*0.9,t:time}}
+  if(!met)return;
+  const age=time-met.t,life=0.9;if(age>life){met=null;metNext=time+6+Math.random()*10;return}
+  const x=met.x+met.vx*age,y=met.y+met.vy*age,len=Math.min(160,W*0.25),sp=Math.hypot(met.vx,met.vy),tx=x-met.vx/sp*len,ty=y-met.vy/sp*len;
+  const g=ctx.createLinearGradient(tx,ty,x,y);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,250,235,.9)');
+  ctx.globalAlpha=Math.sin(Math.PI*age/life);ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
+}
+function drawAurora(){
+  const step=Math.max(4,W/90),T=RM?0:time,intro=RM?1:clamp(time/3,0,1);
+  for(let b=0;b<2;b++){
+    const sp=spr.aur[b],base=H*(0.15+b*0.08),amp=H*0.035;
+    for(let x=-step;x<W+step;x+=step){
+      const y=base+amp*Math.sin(x*0.006+T*0.25+b*2)+amp*0.6*Math.sin(x*0.017-T*0.4+b);
+      const hh=H*(0.11+0.05*Math.sin(x*0.011+T*0.3+b*3)),q=0.5+0.5*Math.sin(x*0.009-T*0.35+b*1.7);
+      ctx.globalAlpha=intro*((b?0.09:0.13)*q*q+0.015);
+      ctx.drawImage(sp,x,y-hh,step+1,hh);
+    }
+  }
+}
+function drawGround(){
+  const a=RM?1:clamp(time/1.5,0,1);
+  proj(0,GY,0);
+  const rx=1.6*S*pr.f,ry=Math.max(8,1.6*S*Math.abs(sP)*pr.f);
+  ctx.save();ctx.translate(pr.x,pr.y);ctx.scale(1,ry/rx);
+  let g=ctx.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(180,210,255,.16)');g.addColorStop(1,'rgba(180,210,255,0)');
+  ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();
+  g=ctx.createRadialGradient(0,0,0,0,0,rx*.55);g.addColorStop(0,rgba(theme.lights[0],.22));g.addColorStop(1,rgba(theme.lights[0],0));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx*.55,0,TAU);ctx.fill();
+  ctx.restore();
+  ctx.lineWidth=1;ctx.strokeStyle='#9cc0ff';
+  for(let q=1;q<=4;q++){const rr=q*0.38;ctx.globalAlpha=a*(0.24-q*0.04);ctx.beginPath();
+    for(let i=0;i<=72;i++){const t=i/72*TAU;proj(rr*Math.cos(t),GY,rr*Math.sin(t));if(i)ctx.lineTo(pr.x,pr.y);else ctx.moveTo(pr.x,pr.y)}ctx.stroke()}
+  ctx.globalAlpha=a*0.11;ctx.beginPath();
+  for(let k=0;k<12;k++){const t=k*Math.PI/6+yaw,c=Math.cos(t),s=Math.sin(t);proj(0.14*c,GY,0.14*s);ctx.moveTo(pr.x,pr.y);proj(1.52*c,GY,1.52*s);ctx.lineTo(pr.x,pr.y)}
+  ctx.stroke();
+  ctx.font=`italic 400 ${Math.round(gs*1.25)}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#b4ccff';
+  const lab=['0','π/2','π','3π/2'];
+  for(let k=0;k<4;k++){const t=yaw-k*Math.PI/2,s=Math.sin(t);proj(1.68*Math.cos(t),GY,1.68*s);if(pr.y>uiTop-6)continue;ctx.globalAlpha=a*(0.2+0.45*(0.5+0.5*s));ctx.fillText(lab[k],pr.x,pr.y)}
+}
+function drawAmbient(){
+  const a=RM?1:clamp(time/2.5,0,1);
+  proj(0,-0.1,0);
+  ctx.save();ctx.translate(pr.x,pr.y);ctx.scale(0.55,1);
+  const R=S*1.3,g=ctx.createRadialGradient(0,0,0,0,0,R);
+  g.addColorStop(0,'rgba(70,210,140,.16)');g.addColorStop(.55,'rgba(40,150,110,.06)');g.addColorStop(1,'rgba(40,150,110,0)');
+  ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();ctx.restore();
+}
+function addRipple(x,y){rip.push({x,y,t:time});if(rip.length>4)rip.shift();starFx=time}
+function rippleAt(x,y){let v=0;const RS=Math.max(W,H)*0.62,RW=18+gs*1.4;for(const r of rip){const age=time-r.t,q=(Math.hypot(x-r.x,y-r.y)-age*RS)/RW;if(q>-3&&q<3)v+=Math.exp(-q*q)*(1-age/RL)}return v}
+function drawTree(){
+  const t=tree,ls=thS,os=oldS||thS,anyRip=rip.length>0;
+  for(let i=0;i<N;i++){
+    const ts=t.ts[i],old=time<ts;
+    if(old&&!t.prev)continue;
+    const cc=t.c[i]*cY-t.s[i]*sY,ss=t.s[i]*cY+t.c[i]*sY,r=t.r[i];
+    proj(r*cc,t.y[i],r*ss);
+    const dep=0.5+0.5*ss,fade=0.14+0.86*dep*dep,k=gs*pr.f/GF,dg=old?t.pd[i]:t.d[i],kind=t.kind[i];
+    if(kind===0){
+      ctx.globalAlpha=fade*(RM?1:0.8+0.2*Math.sin(time*2.2-t.h[i]*9+t.ph[i]*0.35));
+      blit(spr.body[dg],pr.x,pr.y,k);
+    }else if(kind===1){
+      const set=old?os:ls;
+      ctx.globalAlpha=fade*(RM?1:0.35+0.65*(0.5+0.5*Math.sin(time*t.w[i]+t.ph[i])));
+      blit(set.light[(t.lc[i]%set.nc)*10+dg],pr.x,pr.y,k);
+    }else{
+      const set=old?os:ls;
+      ctx.globalAlpha=0.2+0.8*dep;
+      blit(set.baub[t.fi[i]],pr.x,pr.y,k);
+    }
+    const fx=time-ts;let ex=fx>=0&&fx<0.45?0.7*Math.exp(-fx*fx/0.012):0;
+    if(anyRip)ex+=rippleAt(pr.x,pr.y);
+    if(ex>0.02){ctx.globalAlpha=Math.min(1,ex)*0.75*(0.35+0.65*dep);blit(spr.spark,pr.x,pr.y,k)}
+  }
+}
+function drawGarland(){
+  const g=gar,ls=thS,os=oldS||thS;
+  for(let j=0;j<g.n;j++){
+    const u=g.u[j],app=RM?1:clamp((time-1.0-u*1.8)*3,0,1);if(app<=0)continue;
+    const cc=g.c[j]*cY-g.s[j]*sY,ss=g.s[j]*cY+g.c[j]*sY,r=g.r[j];
+    proj(r*cc,g.y[j],r*ss);
+    const dep=0.5+0.5*ss,set=time<swT+0.08+u*0.9?os:ls;
+    const wave=RM?0.6:Math.pow(0.5+0.5*Math.sin(24*Math.PI*u-4*time),3);
+    ctx.globalAlpha=app*(0.16+0.84*dep*dep)*(0.22+0.78*wave);
+    blit(set.bulb[j%set.nc],pr.x,pr.y,gs*1.05*pr.f/GF);
+  }
+}
+function drawTrunk(){
+  const a=RM?1:clamp((time-2.0)*2,0,1);if(a<=0)return;
+  const d=(time<swT+1&&prevCur?prevCur:cur).d,L=d.length,R=0.11;
+  for(let j=0;j<trk.n;j++){
+    const cc=trk.c[j]*cY-trk.s[j]*sY,ss=trk.s[j]*cY+trk.c[j]*sY;
+    proj(R*cc,trk.y[j],R*ss);
+    const dep=0.5+0.5*ss;
+    ctx.globalAlpha=a*(0.12+0.88*dep*dep)*0.9;
+    blit(spr.trunk[d[(N+j)%L]],pr.x,pr.y,gs*0.95*pr.f/GF);
+  }
+}
+function drawRing(front){
+  let txt=ringTxt,a=1;
+  if(time<ringT+0.6){const q=(time-ringT-0.3)/0.3;if(q<0&&ringOld)txt=ringOld;a=Math.min(1,Math.abs(q))}
+  a*=RM?1:clamp((time-2.6)/0.8,0,1);if(a<=0.01||!txt)return;
+  const L=txt.length,step=TAU/L,size=gs*0.9;
+  for(let i=0;i<L;i++){
+    const ch=txt[i];if(ch===' ')continue;
+    const ang=ringRot-i*step,c=Math.cos(ang),s=Math.sin(ang);
+    if((s>0)!==front)continue;
+    proj(RING*c,SY-RING*s*0.37,RING*s*0.93);
+    const dep=0.5+0.5*s;
+    ctx.globalAlpha=a*(0.08+0.92*dep*dep*dep)*(0.3+0.7*Math.abs(s));
+    blit(ringGlyph(ch),pr.x,pr.y,size*pr.f/GF);
+  }
+}
+function drawStar(){
+  const k=RM?1:easeBack(clamp((time-2.2)/0.7,0,1));if(k<=0)return;
+  proj(0,SY,0);const sx=pr.x,sy=pr.y,sf=pr.f;
+  const pulse=1+0.06*Math.sin(time*2.3)+0.5*Math.exp(-Math.max(0,time-starFx)*3);
+  ctx.globalAlpha=0.5*k;blitS(spr.big,sx,sy,S*0.95*pulse*sf);
+  const Ro=0.13*k,Ri=Ro/(PHI*PHI),Th=0.05*k,cs=Math.cos(spin),ss=Math.sin(spin),sg=cs>=0?1:-1,bx=-sg*Th*ss,bz=sg*Th*cs;
+  proj(bx,SY,bz);const px0=pr.x,py0=pr.y,vx=[],vy=[],wx=[],wy=[],wz=[];
+  for(let i=0;i<10;i++){const rad=i%2?Ri:Ro,al=Math.PI/2+i*Math.PI/5,u=rad*Math.cos(al),v=rad*Math.sin(al),X=u*cs,Y=SY+v,Z=u*ss;
+    wx.push(X);wy.push(Y);wz.push(Z);proj(X,Y,Z);vx.push(pr.x);vy.push(pr.y)}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.lineJoin='round';ctx.lineWidth=0.8;
+  for(let i=0;i<10;i++){
+    const j=(i+1)%10,ax=wx[i]-bx,ay=wy[i]-SY,az=wz[i]-bz,qx=wx[j]-bx,qy=wy[j]-SY,qz=wz[j]-bz;
+    let nx=ay*qz-az*qy,ny=az*qx-ax*qz,nz=ax*qy-ay*qx;const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;if(nz<0){nx=-nx;ny=-ny;nz=-nz}
+    const b=0.28+0.72*Math.max(0,-0.45*nx+0.62*ny+0.64*nz);
+    const col=`rgb(${Math.min(255,255*b+50*b*b)|0},${Math.min(255,190*b+60*b*b)|0},${Math.min(255,80*b+50*b*b)|0})`;
+    ctx.fillStyle=col;ctx.strokeStyle=col;
+    ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(vx[i],vy[i]);ctx.lineTo(vx[j],vy[j]);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=(0.45+0.15*Math.sin(time*1.7))*k;blitS(spr.flare,sx,sy,S*1.15*pulse*sf);
+}
+function drawSnow(near){
+  for(const f of flakes){
+    if(f.near!==near)continue;
+    if(!RM){f.y+=f.vy*dt;f.x+=Math.sin(time*f.sw+f.ph)*f.sa*dt;f.rot+=f.vr*dt;
+      if(f.y>H+f.sz){f.y=-f.sz;f.x=Math.random()*W}
+      if(f.x<-f.sz)f.x+=W+2*f.sz;else if(f.x>W+f.sz)f.x-=W+2*f.sz}
+    ctx.globalAlpha=f.a;
+    if(f.t===0){const s=f.sz*3.2;ctx.drawImage(spr.snow.c,f.x-s/2,f.y-s/2,s,s);continue}
+    const sp=f.t===1?spr.koch[f.v]:spr.sym[f.v];let w,h;
+    if(f.t===1){w=h=f.sz}else{const k=f.sz/GF;w=sp.w*k;h=sp.h*k}
+    const c=Math.cos(f.rot)*dpr,s=Math.sin(f.rot)*dpr;
+    ctx.setTransform(c,s,-s,c,f.x*dpr,f.y*dpr);ctx.drawImage(sp.c,-w/2,-h/2,w,h);ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;
+  if(!drag){yawV+=(AUTO-yawV)*Math.min(1,dt*1.1);yaw+=yawV*dt;pitch+=(0.17-pitch)*Math.min(1,dt*0.3)}
+  if(!RM){ringRot+=0.42*dt;spin+=0.85*dt}
+  while(rip.length&&time-rip[0].t>RL)rip.shift();
+  cY=Math.cos(yaw);sY=Math.sin(yaw);cP=Math.cos(pitch);sP=Math.sin(pitch);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=skyGrad;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  drawSky();drawMeteor();drawAurora();drawGround();drawAmbient();drawSnow(false);
+  drawTrunk();drawTree();drawGarland();drawRing(false);drawStar();drawRing(true);drawSnow(true);
+}
+
+/* ---------- Bedienung ---------- */
+let drag=null,hintOff=false;
+function hideHint(){if(hintOff)return;hintOff=true;$('hint').style.opacity='0'}
+const info=$('info'),fxB=$('fx');
+function setInfo(o){info.classList.toggle('open',o);fxB.setAttribute('aria-expanded',String(o))}
+function closeInfo(){setInfo(false)}
+cv.addEventListener('pointerdown',e=>{drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,lt:performance.now(),m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const now=performance.now(),dx=e.clientX-drag.lx,dy=e.clientY-drag.ly,ds=Math.max(0.008,(now-drag.lt)/1000);
+  drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=now;drag.m+=Math.abs(dx)+Math.abs(dy);
+  if(drag.m<10)return;
+  const a=dx*0.0085;yaw+=a;yawV=clamp(0.6*yawV+0.4*a/ds,-6,6);pitch=clamp(pitch+dy*0.0025,-0.06,0.5);hideHint();
+});
+cv.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.m<10){addRipple(e.clientX,e.clientY);closeInfo();hideHint()}
+  else if(performance.now()-drag.lt>120)yawV*=0.2;
+  drag=null;
+});
+cv.addEventListener('pointercancel',()=>{drag=null});
+fxB.addEventListener('click',()=>{setInfo(!info.classList.contains('open'));hideHint()});
+$('x').addEventListener('click',closeInfo);
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.m!==modeKey)setMode(b.dataset.m,false);hideHint()}));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')yawV=-2.5;else if(e.key==='ArrowRight')yawV=2.5;else if(e.key==='Escape')closeInfo()});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
+
+/* ---------- Start ---------- */
+baseSprites();layout();setMode('pi',true);
+setTimeout(hideHint,10000);
+requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
+if(document.fonts&&document.fonts.load){
+  Promise.all(['400','600','italic 400'].map(w=>document.fonts.load(`${w} ${GF}px Fraunces`))).then(()=>{baseSprites();thS=themeSprites(theme);oldS=null;layout()}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

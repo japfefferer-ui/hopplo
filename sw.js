@@ -8,6 +8,7 @@ self.addEventListener('fetch', e => {
   if(r.method !== 'GET') return;
   let u; try { u = new URL(r.url); } catch(_) { return; }
   if(u.origin !== location.origin) return;
+  if(u.pathname.includes('/weihnachtsbaum/')) return; // eigene Seite, nicht in den Hopplo-Cache
   e.respondWith(fetch(r).then(res => {
     if(res && res.ok){ const cp = res.clone(); caches.open(CACHE).then(c => c.put(r.mode === 'navigate' ? 'index.html' : r, cp)).catch(() => {}); }
     return res;
