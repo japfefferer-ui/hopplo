@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Drohnenflug im Bergdorf</title>
+<meta name="description" content="Weihnachtlicher 3D-Drohnenflug fürs Handy: Wettrennen, Schneeballschlacht und Geschenke ausliefern, allein oder mit Freunden.">
+<meta property="og:title" content="Drohnenflug im Bergdorf"><meta property="og:description" content="Weihnachtlicher 3D-Drohnenflug fürs Handy: Wettrennen, Schneeballschlacht und Geschenke ausliefern, allein oder mit Freunden."><meta property="og:type" content="website"><meta property="og:url" content="https://japfefferer-ui.github.io/hopplo/drohne/"><meta property="og:image" content="https://japfefferer-ui.github.io/hopplo/drohne/vorschau.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1c31"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Drohnenflug">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@500;600&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--nacht:#0b1c31;--tanne:#0f3b2d;--tanne2:#185241;--rot:#c9252b;--creme:#fdf6e6;--gold:#ffd27a;--matt:#c5d9cc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(#0b1c31,#27496f);color:var(--creme);font:500 16px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.titel{font:600 46px/.95 "Grenze Gotisch","Barlow Semi Condensed",Georgia,serif;margin:0;color:var(--gold)}
+.zahl,h2{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#welt,.schicht{position:fixed;inset:0;width:100%;height:100%}
+#welt{opacity:0;transition:opacity 1.2s}#welt.da{opacity:1}
+.schicht{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px 14px 14px}
+.kopf{text-shadow:0 2px 14px #0b1c31}#menue,#hangar,#lobby{background:linear-gradient(#0b1c31e6,#0b1c3100 30%)}.kopf p{margin:6px 0 0;max-width:26em}
+.unten{width:100%;max-width:520px;margin:0 auto;display:grid;gap:8px}
+.knopf{min-height:52px;border-radius:12px;padding:8px 14px;background:var(--tanne);font-weight:600;font-size:17px;box-shadow:inset 0 0 0 1.5px #ffd27a38}
+.knopf:active{background:var(--tanne2)}.knopf.rot{background:var(--rot)}.knopf.rot:active{background:#e23b3f}
+ol,ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-items:center;padding:3px 0}li i{width:14px;height:14px;border-radius:50%}li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li b{font:600 16px/1.2 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}li.ich{color:var(--gold)}
+@media (max-height:520px) and (min-width:560px){#menue,#hangar,#lobby{background:linear-gradient(#0b1c31cc,#0b1c3100 60%)}.schicht{flex-direction:row;align-items:center;padding:14px 18px}.schicht .kopf{flex:0 1 40%;align-self:flex-start}.schicht .unten{flex:0 1 52%;margin:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="welt" aria-label="3D-Ansicht des verschneiten Weihnachtsdorfs"></canvas>
+
+<style>
+#modi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#modi button{text-align:left;padding:9px 13px;min-height:62px;display:grid;align-content:center}
+#modi b,.gross b{font:700 20px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;display:block}
+#modi small,.gross small{font-size:14.500px;line-height:1.2;color:var(--matt);font-weight:500}
+.gross{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;min-height:64px;gap:10px}.gross.rot small{color:#ffe0d4}.gross i{font:600 16px/1 "Barlow Semi Condensed",sans-serif;color:var(--gold)}
+#m-laden{align-self:center;margin:auto;text-align:center;font-size:18px}
+</style>
+<main id="menue" class="schicht">
+ <header class="kopf"><h1 class="titel">Drohnenflug im Bergdorf</h1></header>
+ <p id="m-laden">Das Dorf wird eingeschneit …</p>
+ <div class="unten" id="m-unten" hidden>
+  <button class="knopf rot gross" id="m-freunde"><span><b>Mit Freunden</b><small>Wettrennen und Schneeballschlacht</small></span><i id="m-online"></i></button>
+  <div id="modi">
+   <button class="knopf" data-m="rennen"><b>Rennen</b><small id="b-rennen"></small></button>
+   <button class="knopf" data-m="sterne"><b>Sterne</b><small id="b-sterne"></small></button>
+   <button class="knopf" data-m="pakete"><b>Geschenke</b><small id="b-pakete"></small></button>
+   <button class="knopf" data-m="frei"><b>Frei fliegen</b><small>Das Tal erkunden</small></button>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px">
+   <button class="knopf gross" id="m-drohne"><span><b id="m-dname"></b><small>Drohne wechseln</small></span></button>
+   <button class="knopf" id="m-musik" aria-pressed="true" style="min-width:96px">Musik an</button>
+  </div>
+ </div>
+</main>
+
+<style>
+#h-karte{background:var(--tanne);border-radius:16px;padding:14px 16px 16px;box-shadow:inset 0 0 0 1.5px #ffd27a38;display:grid;gap:11px}
+#h-wahl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}
+#h-wahl button{width:48px;height:48px;border-radius:50%;background:var(--tanne2);display:grid;place-items:center}#h-wahl svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+#h-wahl h2{font-size:29px}#h-text{margin:0;text-align:center;min-height:2.8em;color:var(--matt)}
+#h-werte{display:grid;gap:5px}#h-werte div{display:grid;grid-template-columns:92px 1fr;align-items:center;font-size:15px;line-height:1.2}#h-werte i{height:9px;border-radius:5px;background:#0a2a20;overflow:hidden}#h-werte i::after{content:"";display:block;height:100%;width:var(--w);background:var(--gold);border-radius:5px;transition:width .3s}
+#h-farben{display:flex;justify-content:center;gap:4px}#h-farben button{width:44px;height:44px;border-radius:50%;padding:6px}#h-farben button::before{content:"";display:block;height:100%;border-radius:50%;background:var(--f)}#h-farben [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--creme)}
+</style>
+<section id="hangar" class="schicht" hidden>
+ <header class="kopf"><h1 class="titel" style="font-size:38px">Such dir eine Drohne aus</h1></header>
+ <div class="unten">
+  <div id="h-karte">
+   <div id="h-wahl"><button id="h-vor" aria-label="Vorige Drohne"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="h-name"></h2><button id="h-weiter" aria-label="Nächste Drohne"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+   <p id="h-text"></p>
+   <div id="h-werte"><div>Tempo<i></i></div><div>Wendigkeit<i></i></div><div>Kraft<i></i></div></div>
+   <div id="h-farben"></div>
+  </div>
+  <button class="knopf rot" id="h-fertig">Nehme ich</button>
+ </div>
+</section>
+
+<style>
+#l-karte{background:var(--tanne);border-radius:16px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px #ffd27a38;display:grid;gap:10px}
+#l-karte label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;font-weight:600}
+#l-name,#r-eingabe{-webkit-user-select:text;user-select:text;height:44px;border:0;border-radius:10px;padding:0 12px;background:#0a2a20;width:100%;font-size:17px}#l-name::placeholder,#r-eingabe::placeholder{color:#8fb09f}
+#l-raum{background:var(--tanne);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 1.5px #ffd27a38}#l-raum .knopf{background:var(--tanne2);min-height:46px;padding:6px 12px;font-size:16px;white-space:nowrap}#l-raum .knopf.rot{background:var(--rot)}
+#r-ohne{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) auto;gap:8px}#r-eingabe{text-align:center;text-transform:uppercase;letter-spacing:.12em;font-weight:600;height:46px}
+#r-mit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}#r-code{font-size:32px;letter-spacing:.08em;color:var(--gold)}#l-liste.zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#l-liste.zwei b{display:none}
+#lobby .unten{max-height:100%;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;border-radius:16px}
+#l-raum small{display:block;margin-top:8px;font-size:13px;line-height:1.3;color:var(--matt)}
+#l-info{margin:0;font-size:15px;color:var(--matt)}
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paar .knopf{padding:8px 6px;font-size:16.500px}
+</style>
+<section id="lobby" class="schicht" hidden>
+ <header class="kopf"><h1 class="titel" style="font-size:38px">Mit Freunden fliegen</h1></header>
+ <div class="unten">
+  <div id="l-karte"><label for="l-name">Dein Name<input id="l-name" maxlength="14" autocomplete="off" placeholder="z. B. Wichtel" enterkeyhint="done"></label><ul id="l-liste"></ul><p id="l-info"></p></div>
+  <div id="l-raum" hidden><div id="r-ohne"><button class="knopf rot" id="r-auf">Raum öffnen</button><input id="r-eingabe" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Raumcode" enterkeyhint="go"><button class="knopf" id="r-rein">Rein</button></div><div id="r-mit" hidden><span class="zahl" id="r-code" aria-label="Raumcode"></span><button class="knopf rot" id="r-link">Link schicken</button><button class="knopf" id="r-weg">Raus</button></div><small>Die Geräte verbinden sich direkt, vermittelt von PeerJS. Deine Mitspieler können dabei deine IP-Adresse sehen.</small></div>
+  <claude-share hidden><button class="knopf" style="width:100%">Freunde einladen</button></claude-share>
+  <div class="paar"><button class="knopf rot" data-r="rennen">Wettrennen</button><button class="knopf rot" data-r="ball">Schneeballschlacht</button><button class="knopf" data-r="frei">Zusammen fliegen</button><button class="knopf" id="l-drohne">Drohne wechseln</button></div>
+  <button class="knopf" id="l-zurueck">Zurück</button>
+ </div>
+</section>
+
+<style>
+#hud{display:block;padding:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#oben{position:absolute;top:12px;left:16px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;text-shadow:0 1px 8px #061322}
+#zeit{font-size:36px}#ziel{font-size:16px;font-weight:600;margin-top:3px}
+#rang{margin-top:6px;width:176px;font-size:15px;line-height:1.25}#rang li{padding:1px 0;gap:7px}#rang li i{width:11px;height:11px}#rang li b{font-size:15px}
+#knoepfe{display:flex;gap:7px}
+#knoepfe button{width:44px;height:44px;border-radius:12px;background:#0f3b2dd9;display:grid;place-items:center;padding:0}
+#knoepfe button:active{background:var(--tanne2)}
+#knoepfe svg,#wurf svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#knoepfe [aria-pressed=false] .an{display:none}#knoepfe [aria-pressed=true] .aus{display:none}
+#werte{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);text-align:center;font-size:14px;line-height:1.2;text-shadow:0 1px 8px #061322;white-space:nowrap}
+#werte .zahl{font-size:21px;display:block}
+#wurf{position:absolute;left:50%;bottom:118px;width:68px;height:68px;margin-left:-34px;border-radius:50%;background:var(--rot);display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffffff66}#wurf:active{background:#e23b3f}
+#wurf svg{width:38px;height:38px;fill:var(--creme);stroke:none}
+.zone{position:absolute;top:80px;bottom:0;width:50%;pointer-events:auto;touch-action:none}
+#zl{left:0}#zr{right:0}
+.stick{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:#0b1c3170;border:2px solid #fdf6e68c;pointer-events:none}
+.stick::before,.stick::after{content:"";position:absolute;background:#fdf6e64d}
+.stick::before{left:50%;top:14px;bottom:14px;width:2px;margin-left:-1px}
+.stick::after{top:50%;left:14px;right:14px;height:2px;margin-top:-1px}
+.stick b{position:absolute;z-index:1;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--creme);box-shadow:inset 0 -5px 0 #cfc4a8,0 3px 10px #06132280}
+.stick em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:7px;font:600 15px/1.2 Barlow,sans-serif;white-space:nowrap;text-shadow:0 1px 8px #061322;transition:opacity .6s}
+.benutzt em{opacity:0}
+#marke{position:absolute;left:0;top:0;width:0;height:0}
+#marke svg{position:absolute;left:-17px;top:-17px;width:34px;height:34px;fill:var(--rot);stroke:var(--creme);stroke-width:2;stroke-linejoin:round}
+#marke span{position:absolute;top:17px;left:-40px;width:80px;text-align:center;font:600 15px/1.2 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 6px #061322,0 0 2px #061322}
+#marke.visier svg{display:none}#marke.visier::before{content:"";position:absolute;width:58px;height:58px;margin:-29px;border-radius:50%;border:3px dashed var(--gold)}
+.name{position:absolute;left:0;top:0;padding:1px 8px 2px;border-radius:8px;background:#0b1c31b3;border-bottom:3px solid;font:600 14px/1.3 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+#ruf{position:absolute;left:0;right:0;top:25%;text-align:center;font-size:clamp(30px,9vw,54px);text-shadow:0 2px 16px #061322;opacity:0;transition:opacity .25s;padding:0 16px}
+#ruf.da{opacity:1}
+#schnee{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 28% 32%,#fff 0 9%,#ffffffb0 13%,#fff0 19%),radial-gradient(circle at 70% 24%,#fff 0 6%,#ffffff90 9%,#fff0 14%),radial-gradient(circle at 58% 58%,#fff 0 12%,#ffffffa0 17%,#fff0 25%),radial-gradient(circle at 16% 70%,#fff 0 5%,#fff0 10%),radial-gradient(circle at 88% 66%,#fff 0 7%,#fff0 13%)}
+#schnee.da{animation:tau 1.5s ease-in}@keyframes tau{0%,25%{opacity:.92}100%{opacity:0;transform:translateY(26px)}}
+@media (max-height:520px) and (min-width:560px){#ruf{font-size:34px;top:20%}#werte{display:flex;align-items:baseline;gap:5px;bottom:8px}#hoehe{margin-left:10px}#wurf{bottom:42px}}
+#ende{align-items:center;justify-content:center;background:#0b1c317a}
+#ende section{background:var(--tanne);border-radius:18px;padding:22px 20px 18px;width:100%;max-width:350px;text-align:center;box-shadow:inset 0 0 0 1.5px #ffd27a55}
+#ende .zahl{font-size:62px;margin:8px 0 2px}#ende p{margin:6px 0 14px;color:var(--matt)}#e-liste{text-align:left;margin-bottom:14px}#e-liste:empty{display:none}#ende .knopf{background:var(--tanne2)}#ende .rot{background:var(--rot)}
+#fehler{position:fixed;inset:auto 16px 16px;background:var(--tanne);padding:16px;border-radius:12px;z-index:3}
+</style>
+<div id="hud" class="schicht" hidden>
+ <div id="schnee"></div>
+ <div class="zone" id="zl"><div class="stick"><em>Höhe und Drehen</em><b></b></div></div>
+ <div class="zone" id="zr"><div class="stick"><em>Fliegen</em><b></b></div></div>
+ <div id="marke" hidden><svg viewBox="0 0 34 34"><path d="M17 3 29 29 17 23 5 29Z"/></svg><span></span></div>
+ <div id="oben">
+  <div><div id="zeit" class="zahl"></div><div id="ziel"></div><ol id="rang" hidden></ol></div>
+  <div id="knoepfe">
+   <button id="k-tempo" aria-label="Schnelles Tempo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path class="aus" d="M12 14 8 9"/><path class="an" d="M12 14l6-3"/></svg></button>
+   <button id="k-kamera" aria-label="FPV-Kamera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/><path class="an" d="M7 12h4"/></svg></button>
+   <button id="k-ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="an" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="aus" d="m17 10 4 4m0-4-4 4"/></svg></button>
+   <button id="k-menue" aria-label="Beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+ </div>
+ <div id="ruf" class="zahl" role="status"></div>
+ <button id="wurf" aria-label="Schneeball werfen" hidden><svg viewBox="0 0 38 38"><circle cx="21" cy="17" r="11"/><circle cx="7" cy="27" r="3"/><circle cx="4" cy="17" r="2"/><circle cx="14" cy="33" r="2.200"/></svg></button>
+ <div id="werte"><span class="zahl" id="kmh">0</span>km/h<span class="zahl" id="hoehe">0</span>m hoch</div>
+</div>
+<div id="ende" class="schicht" hidden><section><h1 id="e-titel" class="titel" style="font-size:40px"></h1><div class="zahl" id="e-zeit"></div><p id="e-text"></p><ol id="e-liste"></ol><div class="paar"><button class="knopf" id="e-menue">Menü</button><button class="knopf rot" id="nochmal">Nochmal</button></div></section></div>
+
+<script>
+/* Erst den Titel zeigen, dann das Dorf bauen: die Teile werden der Reihe nach geladen */
+const TEILE=['basis','dorf','teile','ton','spiel','freunde','funk','bild','start'];
+const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=65ba3b3c`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
+setTimeout(()=>lade(0),60);
+</script>
+</body>
+</html>
