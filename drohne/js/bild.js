@@ -96,7 +96,7 @@ const kamera=dt=>{let p,f,u,r;
  if(S.ruck>.02)p=V.add(p,[sin(uhr*61),sin(uhr*73),sin(uhr*57)],S.ruck*.12);return{p,f,u,r}};
 
 const EINS=modell(0,0,0),AUS=[1,1,1,0];
-zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,ty=clamp(max(tan(panel?.42:.52),(panel?.36:.5)/asp),.3,.98),tx=ty*asp,off=panel?(hoch?(S.zeigt=='hangar'?.30:.18):0):hoch?.16:0,ofx=panel&&!hoch?-.42:0,K=kamera(dt),n=.1,f=1500;kam=K;
+zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,weite=panel||RUHIG?1:1+smooth(17,52,V.len(S.v))*.32,ty=clamp(max(tan(panel?.42:.52),(panel?.36:.5)/asp),.3,.98)*weite,tx=ty*asp,off=panel?(hoch?(S.zeigt=='hangar'?.30:.18):0):hoch?.16:0,ofx=panel&&!hoch?-.42:0,K=kamera(dt),n=.1,f=1500;kam=K;
  const P=new Float32Array([1/tx,0,0,0,0,1/ty,0,0,-ofx,-off,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),VP=mul(P,ansicht(K.p,K.r,K.u,K.f)),zeit=RUHIG?2:uhr;
  gl.viewport(0,0,bw,bh);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(pHim.p);gl.bindVertexArray(leer);{const h=pHim.u;gl.uniform3fv(h.uS,MOND);gl.uniform3fv(h.uF,K.f);gl.uniform3fv(h.uR,K.r);gl.uniform3fv(h.uU,K.u);gl.uniform4f(h.uX,tx,ty,off,ofx);gl.uniform1f(h.uZt,zeit)}gl.drawArrays(gl.TRIANGLES,0,3);
