@@ -50,16 +50,24 @@ Netz.S=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
 /* ---------- Gelände ---------- */
 const hash=(x,z)=>{let n=Math.imul(x,374761393)+Math.imul(z,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 const rausch=(x,z)=>{const i=floor(x),j=floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return mix(mix(hash(i,j),hash(i+1,j),a),mix(hash(i,j+1),hash(i+1,j+1),a),b)};
-const SEE={x:-92,z:62,r:40,y:-2.2},SCHLOSS={x:-86,z:-152,y:34},RAD={x:-129,z:8,r:14},KARU={x:36,z:-15.5},GLEIS=47.5,MOND=V.norm([.21,.385,-.90]);
+const SEE={x:-92,z:62,r:40,y:-2.2},SCHLOSS={x:-86,z:-152,y:34},RAD={x:-129,z:8,r:14},KARU={x:36,z:-15.5},GLEIS=47.5,MOND=V.norm([.21,.45,-.87]);
+const SPIEGEL=-1;
+/* Alles jenseits des Dorftals: gewundene Täler mit zugefrorenen Seen, dazwischen hohe Bergketten */
+const fern=(x,z,r)=>{const wx=x+(rausch(x/310+11,z/310)-.5)*190,wz=z+(rausch(x/310,z/310+23)-.5)*190;
+ const t=abs(rausch(wx/560+3.7,wz/560+8.2)*2-1),ring=smooth(330,430,r)*(1-smooth(640,900,r))*.8,zumMond=(x*MOND[0]+z*MOND[2])/(r||1)/hypot(MOND[0],MOND[2]),m=max(smooth(.11,.66,t),ring)*(1-.66*smooth(.80,.985,zumMond)*(1-smooth(800,1700,r)));
+ const grund=(rausch(x/190+5,z/190+2)-.36)*36+(rausch(x/37,z/37)-.5)*3*smooth(-1,4,(rausch(x/190+5,z/190+2)-.36)*36);if(m<=0)return max(grund,SPIEGEL);
+ let g=0,a=1,f=1/330;for(let i=0;i<5;i++){g+=a*(1-abs(rausch(x*f+31,z*f+17)*2-1));a*=.42;f*=2.05}
+ return max(grund+m*(g/1.7)**1.7*(300+280*rausch(x/900+2,z/900+4)),SPIEGEL)};
 const roh=(x,z)=>{
- const r=hypot(x,z),tal=(rausch(x/55+9,z/55)-.5)*9*smooth(40,150,r)+(rausch(x/18,z/18+4)-.5)*1.1;
+ const r=hypot(x,z);if(r>=490)return fern(x,z,r);const tal=(rausch(x/55+9,z/55)-.5)*9*smooth(40,150,r)+(rausch(x/18,z/18+4)-.5)*1.1;
  let g=0,a=1,f=1/125;for(let i=0;i<4;i++){g+=a*(1-abs(rausch(x*f+31,z*f+17)*2-1));a*=.47;f*=2.1}
- const mr=hypot(MOND[0],MOND[2]),c=(x*MOND[0]+z*MOND[2])/(r||1)/mr,west=-x/(r||1),auf=1-.52*smooth(.8,.99,c)-.55*smooth(.75,1,west);
- let h=tal+smooth(135,430,r)*(g/1.9)**1.7*220*auf;
+ const mr=hypot(MOND[0],MOND[2]),c=(x*MOND[0]+z*MOND[2])/(r||1)/mr,west=-x/(r||1),auf=1-.66*smooth(.80,.985,c)-.30*smooth(.8,1,west);
+ let h=tal+smooth(135,430,r)*(g/1.9)**1.7*(225+75*smooth(250,430,r))*auf;
+ if(r>330)h=mix(h,fern(x,z,r),smooth(335,488,r));
  const s=hypot(x-SEE.x,z-SEE.z);h=mix(SEE.y,h,smooth(SEE.r-4,SEE.r+20,s));
  return mix(h,SCHLOSS.y,1-smooth(18,52,hypot(x-SCHLOSS.x,z-SCHLOSS.z)))};
 const N=140,ZE=7,HALB=N*ZE/2,HF=new Float32Array((N+1)**2);
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)HF[j*(N+1)+i]=roh(i*ZE-HALB,j*ZE-HALB);
-const boden=(x,z)=>{const a=clamp((x+HALB)/ZE,0,N-.001),b=clamp((z+HALB)/ZE,0,N-.001),i=floor(a),j=floor(b),u=a-i,v=b-j,k=j*(N+1)+i,p=HF[k],q=HF[k+1],r=HF[k+N+1],s=HF[k+N+2];
+const boden=(x,z)=>{if(x<-HALB||x>=HALB||z<-HALB||z>=HALB)return weitBoden(x,z);const a=clamp((x+HALB)/ZE,0,N-.001),b=clamp((z+HALB)/ZE,0,N-.001),i=floor(a),j=floor(b),u=a-i,v=b-j,k=j*(N+1)+i,p=HF[k],q=HF[k+1],r=HF[k+N+1],s=HF[k+N+2];
  return u+v<1?p+(q-p)*u+(r-p)*v:s+(r-s)*(1-u)+(q-s)*(1-v)};
 const steigung=(x,z,d=3)=>V.norm([boden(x-d,z)-boden(x+d,z),2*d,boden(x,z-d)-boden(x,z+d)]);

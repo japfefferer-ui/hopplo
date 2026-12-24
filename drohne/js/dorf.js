@@ -14,6 +14,9 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   const f=n[1]<.66+rausch(a[0]/22,a[2]/22)*.14?(hash(i,j)>.5?F.fels:F.fels2):F.schnee;
   W.ecke(a,g(a),f,0);W.ecke(b,g(b),f,0);W.ecke(c,g(c),f,0)}}
 
+/* Schürze am Rand, dahinter geht es mit den Kacheln aus weite.js weiter */
+for(let i=0;i<N;i++)for(const[a,b,c,d]of[[i,0,i+1,0],[i,N,i+1,N],[0,i,0,i+1],[N,i,N,i+1]]){const P=(p,q,t)=>{const x=p*ZE-HALB,z=q*ZE-HALB;return[x,HF[q*(N+1)+p]-t,z]},n=[0,1,0];for(const q of[P(a,b,0),P(c,d,0),P(c,d,20),P(a,b,0),P(c,d,20),P(a,b,20)])W.ecke(q,n,F.schnee,0)}
+
 /* Wege */
 const WEGE=[[[[-118,6],[-80,10],[-40,3],[0,2],[42,-3],[84,4],[128,-14]],5],[[[0,62],[0,30],[0,-22]],5],[[[-40,3],[-52,30],[-60,44]],3.6],[[[42,-3],[50,-34],[36,-62]],3.6]];
 const PFAD=farbe(0xc4cedd);
@@ -217,11 +220,11 @@ const STERNORTE=[[0,33,-30.5],[-8.5,15.6,-4],[3,2,-2],[-46,3,8],[-92,2.2,62],[-1
 const ZIELE=[7,18,21,13,9].map(i=>HAUS[i].tuer).map(t=>[t[0],boden(t[0],t[2]),t[2]]);
 
 /* ---------- Kollision ---------- */
-const stoss=(p,r)=>{let best=null;
- for(const h of HAUS){const dx=p[0]-h.x,dz=p[2]-h.z;if(dx*dx+dz*dz>256)continue;const c=cos(h.rot),s=sin(h.rot),x=dx*c-dz*s,z=dx*s+dz*c,y=p[1]-h.y,u=y>h.wh-1.2?h.u:0,B=h.b+u+r,T=h.t+u+r;
+const stoss=(p,r)=>{let best=null,H=HAUS,BM=BAUM;const aussen=abs(p[0])>HALB-16||abs(p[2])>HALB-16;if(aussen){const d=nahDinge(p);H=d.flatMap(q=>q.haus);BM=d.flatMap(q=>q.baum)}
+ for(const h of H){const dx=p[0]-h.x,dz=p[2]-h.z;if(dx*dx+dz*dz>256)continue;const c=cos(h.rot),s=sin(h.rot),x=dx*c-dz*s,z=dx*s+dz*c,y=p[1]-h.y,u=y>h.wh-1.2?h.u:0,B=h.b+u+r,T=h.t+u+r;
   if(abs(x)>B||abs(z)>T)continue;const q=h.spitz?max(abs(x),abs(z)):abs(x),dach=h.wh+h.rh*(1-q/(h.b+.01))+.8+r;if(y>dach)continue;
   const w=[[B-abs(x),[sign(x)*c,0,-sign(x)*s]],[T-abs(z),[sign(z)*s,0,sign(z)*c]],[dach-y,[0,1,0]]].sort((a,b)=>a[0]-b[0])[0];if(!best||w[0]>best[0])best=w}
- for(const b of BAUM){const dx=p[0]-b.x,dz=p[2]-b.z,l=hypot(dx,dz),y=p[1]-b.y;if(y>b.h||l>b.r+r)continue;const R=(b.dick?b.r:b.r*(1-max(0,y-1)/b.h)*.85)+r;if(l<R&&(!best||R-l>best[0]))best=[R-l,[dx/(l||1),0,dz/(l||1)]]}
- {const dx=p[0]-RAD.x,dy=p[1]-RAD.y,dz=p[2]-RAD.z,q=hypot(dy,dz);if(abs(dx)<1.1+r&&q>RAD.r-1&&q<RAD.r+1.2+r){const w=1.1+r-abs(dx);if(!best||w>best[0])best=[w,[sign(dx)||1,0,0]]}}
+ for(const b of BM){const dx=p[0]-b.x,dz=p[2]-b.z,l=hypot(dx,dz),y=p[1]-b.y;if(y>b.h||l>b.r+r)continue;const R=(b.dick?b.r:b.r*(1-max(0,y-1)/b.h)*.85)+r;if(l<R&&(!best||R-l>best[0]))best=[R-l,[dx/(l||1),0,dz/(l||1)]]}
+ if(!aussen){const dx=p[0]-RAD.x,dy=p[1]-RAD.y,dz=p[2]-RAD.z,q=hypot(dy,dz);if(abs(dx)<1.1+r&&q>RAD.r-1&&q<RAD.r+1.2+r){const w=1.1+r-abs(dx);if(!best||w>best[0])best=[w,[sign(dx)||1,0,0]]}}
  return best};
-const flaeche=(x,z,ab)=>{let y=boden(x,z);for(const h of HAUS){const dx=x-h.x,dz=z-h.z;if(dx*dx+dz*dz>225)continue;const c=cos(h.rot),s=sin(h.rot),a=dx*c-dz*s,b=dx*s+dz*c;if(abs(a)<h.b+h.u&&abs(b)<h.t+h.u){const d=h.y+h.wh+h.rh*(1-(h.spitz?max(abs(a),abs(b)):abs(a))/h.b)+.8;if(d<ab)y=max(y,d)}}return y};
+const flaeche=(x,z,ab)=>{let y=boden(x,z);for(const h of abs(x)>HALB-16||abs(z)>HALB-16?nahDinge([x,0,z]).flatMap(q=>q.haus):HAUS){const dx=x-h.x,dz=z-h.z;if(dx*dx+dz*dz>225)continue;const c=cos(h.rot),s=sin(h.rot),a=dx*c-dz*s,b=dx*s+dz*c;if(abs(a)<h.b+h.u&&abs(b)<h.t+h.u){const d=h.y+h.wh+h.rh*(1-(h.spitz?max(abs(a),abs(b)):abs(a))/h.b)+.8;if(d<ab)y=max(y,d)}}return y};

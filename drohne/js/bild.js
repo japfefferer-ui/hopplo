@@ -32,7 +32,7 @@ vec3 r=c*licht+plus*(.35+.65*sh);
 if(m==12){float g=ns(vec2(vW.x+vW.z,vW.y)*2.2);r=mix(r,c*(.80+.45*g)*(1.05+.05*sin(uZt*3.+vW.x)),e);}
 else if(m==13){float t=h2(floor(vW.xz*2.+vW.y));r=mix(r,c*(.62+.62*smoothstep(-.3,.6,sin(uZt*2.2+t*6.283))),e);}
 else r=mix(r,c*1.15,e);
-float f=1.-exp(-pow(l*.0019,1.45));r=mix(r,dunst(d),clamp(f,0.,.94)*(1.-.5*e));r=r*(1.+r*.10)/(1.+r*.16);o=vec4(r,1.);}`);
+float f=1.-exp(-pow(l*.00122,1.5));r=mix(r,dunst(d),clamp(f,0.,.94)*(1.-.5*e));r=r*(1.+r*.10)/(1.+r*.16);o=vec4(r,1.);}`);
 const pSch=prog(`in vec3 aP;uniform mat4 uL;void main(){gl_Position=uL*vec4(aP,1.);}`,`out vec4 o;void main(){o=vec4(1.);}`);
 const pHim=prog(`uniform vec3 uF,uR,uU;uniform vec4 uX;out vec3 vD;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=uF+uR*(p.x-uX.w)*uX.x+uU*(p.y-uX.z)*uX.y;gl_Position=vec4(p,1.,1.);}`,
 `in vec3 vD;out vec4 o;${HIMMEL}
@@ -43,7 +43,7 @@ if(d.y>.03){vec2 p=d.xz/(1.+d.y);float hoch=smoothstep(.03,.3,d.y);
  for(int i=0;i<2;i++){float fi=float(i),w=abs(fract(b*.30+fi*.42+ns(q*1.7+fi*5.-uZt*.02)*.32)-.5)*2.;float v=pow(1.-w,7.)*smoothstep(.10,.30,d.y)*smoothstep(.95,.45,d.y)*smoothstep(.35,-.5,d.z);v*=.55+.45*ns(vec2(b*14.+fi*9.,uZt*.25));c+=mix(vec3(.12,.85,.52),vec3(.50,.28,.80),smoothstep(.25,.75,d.y+fi*.12))*v*.42;}
  vec2 w2=vec2(q.x*.7+q.y*.4,q.y*1.9-q.x*.9);float wo=ns(w2*1.1+uZt*.006)*.55+ns(w2*2.7+4.)*.3+ns(w2*5.9)*.15;wo=smoothstep(.56,.86,wo)*smoothstep(.03,.2,d.y);c=mix(c,mix(vec3(.16,.25,.42),vec3(.62,.70,.84),pow(max(s,0.),8.)),wo*.5);}
 float r=sqrt(max(0.,2.-2.*s))/.052;if(r<1.){vec3 a=normalize(cross(uS,vec3(0,1,0)));vec2 mq=vec2(dot(d,a),dot(d,cross(a,uS)))/.052;float k=ns(mq*2.2+3.)*.6+ns(mq*5.)*.4;c=mix(c,vec3(1.,.97,.88)*(1.02-.26*smoothstep(.45,.75,k)),smoothstep(1.,.95,r));}
-vec2 a=normalize(d.xz);for(int i=0;i<2;i++){float g=float(i),h=(.125-.05*g)*(.35+.9*ns(a*(3.+g*2.)+g*7.)+.28*ns(a*(13.+g*9.))+.1*ns(a*41.));c=mix(c,mix(dunst(d),vec3(.12,.20,.35),.35+.3*g),1.-smoothstep(h-.0025,h+.0025,d.y));}
+vec2 a=normalize(d.xz);for(int i=0;i<2;i++){float g=float(i),h=(.125-.05*g)*(.35+.9*ns(a*(3.+g*2.)+g*7.)+.28*ns(a*(13.+g*9.))+.1*ns(a*41.));c=mix(c,mix(dunst(d),vec3(.12,.20,.35),.35+.3*g),(1.-smoothstep(h-.0025,h+.0025,d.y))*smoothstep(-.07,.03,d.y));}
 o=vec4(c,1.);}`);
 const pWeich=prog(`uniform mat4 uVP;uniform vec3 uO,uA,uB;out vec2 vQ;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vQ=q;gl_Position=uVP*vec4(uO+uA*q.x+uB*q.y,1.);}`,
 `in vec2 vQ;uniform vec4 uC;uniform int uArt;out vec4 o;void main(){float a;if(uArt==0){a=max(0.,1.-dot(vQ,vQ));a*=a;}else if(uArt==1){float r=length(vQ);a=smoothstep(1.,.94,r)*(.30+.70*r);}else a=(1.-abs(vQ.x))*(.5-.5*vQ.y);o=vec4(uC.rgb,uC.a*a);}`);
@@ -52,11 +52,11 @@ void main(){vec3 p=aP;float a=1.,g=aC.x;if(uArt==1){float t=fract(aC.y+uZt*.07);
 else if(uArt==2){p=mod(aP+vec3(uZt*1.1+sin(uZt+aP.y)*.4,-uZt*2.1,uZt*.4)-uK,44.)-22.;float l=length(p);a=smoothstep(22.,13.,l)*smoothstep(.6,2.5,l)*.9;p+=uK;}
 else if(uArt==3){a=aC.y;}
 else a=.40+.12*sin(uZt*2.2+aC.y*40.);
-vec4 c=uVP*vec4(p,1.);gl_Position=c;float s=uPx*g/max(c.w,.1);gl_PointSize=clamp(s,uArt==2?1.6:1.5,uArt==2?10.:200.);if(uArt==3)a*=(1.-smoothstep(60.,190.,s)*.8)*smoothstep(.9,3.4,c.w);if(uArt==0||uArt==3){gl_Position.z-=.0006*c.w;}if(uArt==0){a*=1.-smoothstep(170.,460.,c.w);a*=smoothstep(0.,2.5,s)*(1.-smoothstep(120.,240.,s)*.7);}vF=vec4(aN,a);}`,
+vec4 c=uVP*vec4(p,1.);gl_Position=c;float s=uPx*g/max(c.w,.1);gl_PointSize=clamp(s,uArt==2?1.6:1.5,uArt==2?10.:200.);if(uArt==3)a*=(1.-smoothstep(60.,190.,s)*.8)*smoothstep(.9,3.4,c.w);if(uArt==0||uArt==3){gl_Position.z-=.0006*c.w;}if(uArt==0){a*=1.-.8*smoothstep(200.,1500.,c.w);a*=smoothstep(0.,2.5,s)*(1.-smoothstep(120.,240.,s)*.7);}vF=vec4(aN,a);}`,
 `in vec4 vF;uniform int uArt;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float a=1.-r;if(uArt==0)a=a*a*a*.72+pow(a,16.)*.5;else if(uArt==3)a=a*a;o=vec4(vF.rgb,vF.a*a);}`);
 
 /* ---------- Puffer ---------- */
-const eckVao=u8=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);for(const[i,n,t,o]of[[0,3,gl.FLOAT,0],[1,3,gl.BYTE,12],[2,3,gl.UNSIGNED_BYTE,16],[3,2,gl.UNSIGNED_BYTE,20]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,t!=gl.FLOAT,24,o)}return{v,n:u8.length/24}};
+const eckVao=u8=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);for(const[i,n,t,o]of[[0,3,gl.FLOAT,0],[1,3,gl.BYTE,12],[2,3,gl.UNSIGNED_BYTE,16],[3,2,gl.UNSIGNED_BYTE,20]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,t!=gl.FLOAT,24,o)}return{v,b,n:u8.length/24}};
 const G={};for(const k of Object.keys(T)){G[k]=eckVao(T[k].u8.subarray(0,T[k].n*24));T[k]=null}
 /* Die feste Welt in Kacheln sortieren, damit nur Sichtbares gezeichnet wird */
 const KN=14,KG=2*HALB/KN,kacheln=[];const DREIECKE=W.n/3;
@@ -67,6 +67,8 @@ const sichtbar=(VP,b)=>{for(let k=0;k<6;k++){const r=k>>1,s=k&1?-1:1,A=VP[3]+s*V
 const pktVao=(f,art=gl.STATIC_DRAW)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,f,art);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}return{v,b,n:f.length/9}};
 const acht=a=>{const o=new Float32Array(a.length/8*9);for(let i=0,j=0;i<a.length;i+=8,j+=9)for(let k=0;k<8;k++)o[j+k]=a[i+k];return pktVao(o)};
 const gGl=acht(glueh),gRa=acht(rauch),fl=[];for(let i=0;i<(RUHIG?0:1500);i++)fl.push(zufall()*44,zufall()*44,zufall()*44,.92,.95,1,.045+zufall()*.05,zufall());const gFl=acht(fl),leer=gl.createVertexArray(),fuDat=new Float32Array(900*9),gFu=pktVao(fuDat,gl.DYNAMIC_DRAW);
+
+weite.vao=eckVao;weite.punkte=acht;weite.weg=c=>{for(const g of[c.g,c.licht,c.rauch])if(g){gl.deleteVertexArray(g.v);gl.deleteBuffer(g.b)}};
 
 /* Lichtkarte: von oben gesehen, wo Fenster, Laternen und Buden den Schnee anstrahlen. Alpha = Bodenhöhe */
 const LK=512,lk=new Float32Array(LK*LK*3),lb=new Uint8Array(LK*LK*4);
@@ -96,7 +98,7 @@ const kamera=dt=>{let p,f,u,r;
  if(S.ruck>.02)p=V.add(p,[sin(uhr*61),sin(uhr*73),sin(uhr*57)],S.ruck*.12);return{p,f,u,r}};
 
 const EINS=modell(0,0,0),AUS=[1,1,1,0];
-zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,weite=panel||RUHIG?1:1+smooth(17,52,V.len(S.v))*.32,ty=clamp(max(tan(panel?.42:.52),(panel?.36:.5)/asp),.3,.98)*weite,tx=ty*asp,off=panel?(hoch?(S.zeigt=='hangar'?.30:.18):0):hoch?.16:0,ofx=panel&&!hoch?-.42:0,K=kamera(dt),n=.1,f=1500;kam=K;
+zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,fov=panel||RUHIG?1:1+smooth(17,52,V.len(S.v))*.32,ty=clamp(max(tan(panel?.42:.52),(panel?.36:.5)/asp),.3,.98)*fov,tx=ty*asp,off=panel?(hoch?(S.zeigt=='hangar'?.30:.18):0):hoch?.16:0,ofx=panel&&!hoch?-.42:0,K=kamera(dt),n=.1,f=2700;kam=K;weite.tick(K.p[0],K.p[2],weite.gebaut<60?14:4.5);
  const P=new Float32Array([1/tx,0,0,0,0,1/ty,0,0,-ofx,-off,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),VP=mul(P,ansicht(K.p,K.r,K.u,K.f)),zeit=RUHIG?2:uhr;
  gl.viewport(0,0,bw,bh);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(pHim.p);gl.bindVertexArray(leer);{const h=pHim.u;gl.uniform3fv(h.uS,MOND);gl.uniform3fv(h.uF,K.f);gl.uniform3fv(h.uR,K.r);gl.uniform3fv(h.uU,K.u);gl.uniform4f(h.uX,tx,ty,off,ofx);gl.uniform1f(h.uZt,zeit)}gl.drawArrays(gl.TRIANGLES,0,3);
@@ -105,6 +107,7 @@ zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,weite=panel||RUHIG?1:1+sm
  let ak=[1,1,1];const teil=(g,m,t=AUS,e=0,a=[1,1,1])=>{gl.uniformMatrix4fv(w.uM,false,m);gl.uniform4fv(w.uT,t);gl.uniform1f(w.uG,e);if(a!==ak){gl.uniform3fv(w.uAk,a);ak=a}gl.bindVertexArray(g.v);gl.drawArrays(gl.TRIANGLES,0,g.n)};
  gl.uniform3fv(w.uAk,ak);gl.uniformMatrix4fv(w.uM,false,EINS);gl.uniform4fv(w.uT,AUS);gl.uniform1f(w.uG,0);gl.bindVertexArray(G.W.v);
  {let a=-1,z=0;for(const k of kacheln)if(sichtbar(VP,k.b)){if(k.a==z)z+=k.n;else{if(z>a&&a>=0)gl.drawArrays(gl.TRIANGLES,a,z-a);a=k.a;z=k.a+k.n}}if(z>a&&a>=0)gl.drawArrays(gl.TRIANGLES,a,z-a)}
+ const draussen=[];for(const c of weite.kacheln.values())if(sichtbar(VP,c.box)){draussen.push(c);gl.bindVertexArray(c.g.v);gl.drawArrays(gl.TRIANGLES,0,c.g.n)}
  const nahe=(x,z,d)=>{const q=[x-K.p[0],z-K.p[2]];return hypot(...q)<d&&q[0]*K.f[0]+q[1]*K.f[2]>-22};
  /* Bewegtes im Dorf */
  for(const s of[0,1]){const t=(uhr*.012+s*.5)%1,q=s?1-t:t;teil(G.GO,modell(mix(SEIL[0][0],SEIL[1][0],q)+SQ[0]*(s?2:-2),mix(SEIL[0][1],SEIL[1][1],q),mix(SEIL[0][2],SEIL[1][2],q)+SQ[2]*(s?2:-2),atan2(SEIL[1][0]-SEIL[0][0],SEIL[1][2]-SEIL[0][2]),0,RUHIG?0:sin(uhr*.9+s)*.03))}
@@ -135,12 +138,13 @@ zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,weite=panel||RUHIG?1:1+sm
  for(const a of flieger){const m=a.m,k=mul(m,modell(0,0,0,0,DROHNEN[a[6]].flug?-a[8]*1.5:0)),A=[k[0],k[1],k[2]],B=[k[8],k[9],k[10]];for(const p of DROHNEN[a[6]].props){const o=DROHNEN[a[6]].flug?mul(mul(m,modell(p[0],p[1],p[2],0,-a[8]*1.5)),modell(0,.035,0)):mul(m,modell(p[0],p[1]+.025,p[2]));weich([o[12],o[13],o[14]],V.mal(A,p[3]),V.mal(B,p[3]),[.85,.92,1,.22],1)}}
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
  if(S.modus=='pakete'&&S.n<5){const z=S.last?ZIELE[S.n]:[DEPOT[0],boden(...DEPOT),DEPOT[1]],c=S.last?[.35,.9,.6]:[1,.75,.3],d=V.norm([z[0]-K.p[0],0,z[2]-K.p[2]]),s=[-d[2]*2,0,d[0]*2];weich([z[0],z[1]+22,z[2]],s,[0,22,0],[...c,.75],2);liegend(z[0],z[1]+.2,z[2],3.4,[...c,.9],steigung(z[0],z[2]))}
+ for(const c of draussen)if(c.lod<2)for(const h of c.haus)if(hypot(h.x-K.p[0],h.z-K.p[2])<330)liegend(h.x,boden(h.x,h.z)+.5,h.z,15,[1,.5,.16,.42],steigung(h.x,h.z,6));
  /* Punkte: Rauch, Lichter, Funken, Schneefall */
  gl.useProgram(pPkt.p);const u=pPkt.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uK,K.p);gl.uniform1f(u.uZt,RUHIG?1:uhr);gl.uniform1f(u.uPx,bh/ty);
  const pkte=(g,art,a=0,n=g.n)=>{gl.uniform1i(u.uArt,art);gl.bindVertexArray(g.v);gl.drawArrays(gl.POINTS,a,n)};
  let na=0;for(const art of[1,0])for(const p of FU)if(p.art==art&&na<900){const o=na++*9,k=p.l/p.L;fuDat[o]=p.x;fuDat[o+1]=p.y;fuDat[o+2]=p.z;fuDat[o+3]=p.f[0];fuDat[o+4]=p.f[1];fuDat[o+5]=p.f[2];fuDat[o+6]=p.gr*(art?1.6-k*.6:1);fuDat[o+7]=art?min(1,k*2)*.7:min(1,k*1.6)}
  const ns=FU.reduce((s,p)=>s+(p.art==1),0);if(na){gl.bindBuffer(gl.ARRAY_BUFFER,gFu.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,fuDat,0,na*9)}
- gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);pkte(gRa,1);if(ns)pkte(gFu,3,0,min(ns,na));gl.blendFunc(gl.SRC_ALPHA,gl.ONE);pkte(gGl,0);if(na>ns)pkte(gFu,3,ns,na-ns);
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);pkte(gRa,1);for(const c of draussen)if(c.rauch)pkte(c.rauch,1);if(ns)pkte(gFu,3,0,min(ns,na));gl.blendFunc(gl.SRC_ALPHA,gl.ONE);pkte(gGl,0);for(const c of draussen)if(c.licht)pkte(c.licht,0);if(na>ns)pkte(gFu,3,ns,na-ns);
  const punkt=[];{const s=santa(uhr),A=mul(modell(...s.p,s.yaw,s.nick,0,1.35),modell(0,1.95+sin(uhr*7)*.14,-11-1.35));punkt.push(A[12],A[13],A[14],1,.15,.1,3.4,1,0)}for(const a of flieger){const m=a.m,o=mul(m,modell(0,0,-.3)),c=LACKE[a[7]];if(!panel)punkt.push(m[12],m[13],m[14],c[0],c[1],c[2],1.4,.2,0,o[12],o[13],o[14],1,.95,.8,.45,.5,0);if(a[6]==3){const z=mul(m,modell(0,.1,-.35));punkt.push(z[12],z[13],z[14],1,.12,.08,.5,.9,0)}}
  if(nahe(RAD.x,RAD.z,420))for(let i=0;i<36;i++){const a=i/36*2*PI-uhr*.1,f=i%2?[1,.7,.3]:[1,.28,.2];punkt.push(RAD.x+(K.p[0]>RAD.x?1.3:-1.3),RAD.y+sin(a)*RAD.r,RAD.z+cos(a)*RAD.r,...f,1.9,.55,0)}
  if(nahe(KARU.x,KARU.z,260))for(let i=0;i<20;i++){const a=i/20*2*PI+uhr*.42;punkt.push(KARU.x+cos(a)*5,KARU.y+4.45,KARU.z+sin(a)*5,1,.7,.32,1.1,.5,0)}
@@ -157,8 +161,8 @@ const bildpunkt=(VP,z)=>[0,1,3].map(i=>VP[i]*z[0]+VP[4+i]*z[1]+VP[8+i]*z[2]+VP[1
 const schilder=VP=>{const b=innerWidth,h=innerHeight;
  for(const[k,e]of namen)if(!andere.get(k)?.da||!S.modus){e.remove();namen.delete(k)}
  if(S.modus)for(const a of andere.values()){if(!a.da)continue;let e=namen.get(a.id);if(!e){e=document.createElement('div');e.className='name';$('hud').prepend(e);namen.set(a.id,e)}if(e.textContent!=a.name)e.textContent=a.name;e.style.borderColor=`rgb(${LACKE[a.f].map(v=>v*255|0)})`;const c=bildpunkt(VP,V.add(a.p,[0,.75,0])),da=c[2]>.5&&abs(c[0])<c[2]*1.05&&abs(c[1])<c[2];e.style.visibility=da?'visible':'hidden';if(da){e.style.transform=`translate(${(c[0]/c[2]+1)/2*b}px,${(1-c[1]/c[2])/2*h}px) translate(-50%,-100%) scale(${clamp(9/c[2],.93,1)})`}}
- const z=S.modus&&(S.laeuft||S.start>0)&&zielpunkt(),ball=S.modus=='mp-ball'||S.modus=='mp-frei';mk.hidden=!z;if(!z)return;const c=bildpunkt(VP,z);let x=c[0]/abs(c[2]),y=c[1]/abs(c[2]);const hint=c[2]<0;mk.className=ball?'visier':'';
+ const z=S.modus&&(S.laeuft||S.start>0)&&zielpunkt(),ball=!!S.ziel&&(S.modus=='mp-ball'||S.modus=='mp-frei');mk.hidden=!z;if(!z)return;const c=bildpunkt(VP,z);let x=c[0]/abs(c[2]),y=c[1]/abs(c[2]);const hint=c[2]<0;mk.className=ball?'visier':'';
  if(ball){if(hint){mk.hidden=true;return}mk.style.transform=`translate(${(x+1)/2*b}px,${(1-y)/2*h}px)`;mk.style.opacity=1;mkT.textContent='';mkP.style.transform='';return}
- if(hint)y=-abs(y)-.2;const unten=b<h?1-2*230/h:.35,X=1-2*34/b,Yo=1-2*112/h,Yu=-max(-.2,unten);let draussen=hint||abs(x)>X||y>Yo||y<Yu,w=PI;
+ if(hint)y=-abs(y)-.2;const unten=b<h?1-2*230/h:.35,X=1-2*(z===DORFZIEL?54:34)/b,Yo=1-2*112/h,Yu=-max(-.2,unten);let draussen=hint||abs(x)>X||y>Yo||y<Yu,w=PI;
  if(draussen){const cy=(Yo+Yu)/2,dy=y-cy,k=min(X/(abs(x)||1e-6),(Yo-Yu)/2/(abs(dy)||1e-6));x*=k;y=cy+dy*k;w=atan2(x*b,dy*k*h)}
- const d=V.weit(z,S.p);mk.style.transform=`translate(${(x+1)/2*b}px,${(1-y)/2*h-(draussen?0:min(120,3.9/max(c[2],1)*h*.5)+26)}px)`;mkP.style.transform=`rotate(${w}rad)`;mk.style.opacity=!draussen&&d<7?0:1;mkT.textContent=round(d)+' m'};
+ const d=V.weit(z,S.p);mk.style.transform=`translate(${(x+1)/2*b}px,${(1-y)/2*h-(draussen?0:min(120,3.9/max(c[2],1)*h*.5)+26)}px)`;mkP.style.transform=`rotate(${w}rad)`;mk.style.opacity=!draussen&&d<7?0:1;mkT.textContent=(z===DORFZIEL?'Dorf ':'')+(d<1000?round(d)+' m':(d/1000).toFixed(1).replace('.',',')+' km')};
