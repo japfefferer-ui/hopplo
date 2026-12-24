@@ -53,7 +53,7 @@ li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-item
    <button class="knopf" data-m="rennen"><b>Rennen</b><small id="b-rennen"></small></button>
    <button class="knopf" data-m="sterne"><b>Sterne</b><small id="b-sterne"></small></button>
    <button class="knopf" data-m="pakete"><b>Geschenke</b><small id="b-pakete"></small></button>
-   <button class="knopf" data-m="frei"><b>Frei fliegen</b><small>Das Tal erkunden</small></button>
+   <button class="knopf" data-m="frei"><b>Frei fliegen</b><small>Endlose Berge</small></button>
   </div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px">
    <button class="knopf gross" id="m-drohne"><span><b id="m-dname"></b><small>Drohne wechseln</small></span></button>
@@ -132,7 +132,7 @@ li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-item
 .benutzt em{opacity:0}
 #marke{position:absolute;left:0;top:0;width:0;height:0}
 #marke svg{position:absolute;left:-17px;top:-17px;width:34px;height:34px;fill:var(--rot);stroke:var(--creme);stroke-width:2;stroke-linejoin:round}
-#marke span{position:absolute;top:17px;left:-40px;width:80px;text-align:center;font:600 15px/1.2 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 6px #061322,0 0 2px #061322}
+#marke span{position:absolute;top:17px;left:-50px;width:100px;text-align:center;font:600 15px/1.2 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 6px #061322,0 0 2px #061322}
 #marke.visier svg{display:none}#marke.visier::before{content:"";position:absolute;width:58px;height:58px;margin:-29px;border-radius:50%;border:3px dashed var(--gold)}
 .name{position:absolute;left:0;top:0;padding:1px 8px 2px;border-radius:8px;background:#0b1c31b3;border-bottom:3px solid;font:600 14px/1.3 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
 #ruf{position:absolute;left:0;right:0;top:25%;text-align:center;font-size:clamp(30px,9vw,54px);text-shadow:0 2px 16px #061322;opacity:0;transition:opacity .25s;padding:0 16px}
@@ -167,8 +167,8 @@ li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-item
 
 <script>
 /* Erst den Titel zeigen, dann das Dorf bauen: die Teile werden der Reihe nach geladen */
-const TEILE=['basis','dorf','teile','ton','spiel','freunde','funk','bild','start'];
-const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=69f2c76e`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
+const TEILE=['basis','weite','dorf','teile','ton','spiel','freunde','funk','bild','start'];
+const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=ee3aad32`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
 setTimeout(()=>lade(0),60);
 </script>
 </body>

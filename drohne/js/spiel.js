@@ -82,7 +82,7 @@ const umwelt=dt=>{const s=santa(uhr);if(!RUHIG&&zufall()<dt*45){const q=V.add(s.
 const runde={art:null,id:0,von:'',start:0,dauer:90};
 const zielText=()=>{const m=S.modus;$('ziel').textContent=m=='rennen'||m=='mp-rennen'?`Tor ${min(S.n+1,TORE.length)} von ${TORE.length}`:m=='sterne'?`${S.n} von ${STERNORTE.length} Sternen`:m=='pakete'?(S.last?`Bring Geschenk ${S.n+1} zur Lichtsäule`:`Hol Geschenk ${S.n+1} von 5 am Platz`):m=='mp-ball'?`${punkte(mich())} Treffer`:m=='mp-frei'?'Zusammen unterwegs':'Frei fliegen'};
 const zeige=was=>{S.zeigt=was;for(const i of['menue','hangar','lobby','hud','ende'])$(i).hidden=i!=was;if(was=='hud')sticksHeim();else loslassen()};
-const starte=(m,ort)=>{S.modus=m;S.p=ort||[START[0],boden(...START)+2.5,START[1]];S.v=[0,0,0];S.yaw=S.nick=S.roll=S.dreh=S.schub=S.steig=0;S.t=0;S.n=0;S.last=false;S.sterne=STERNORTE.map(()=>true);S.cam=null;S.hitT=S.wurfT=0;S.zahl=9;S.ruck=0;baelle.length=0;$('schnee').classList.remove('da');
+const starte=(m,ort)=>{S.modus=m;S.p=ort||[START[0],boden(...START)+2.5,START[1]];S.v=[0,0,0];S.yaw=S.nick=S.roll=S.dreh=S.schub=S.steig=0;S.t=0;S.n=0;S.last=false;S.sterne=STERNORTE.map(()=>true);S.cam=null;S.hitT=S.wurfT=0;S.zahl=9;S.ruck=0;S.ziel=null;baelle.length=0;$('schnee').classList.remove('da');
  const zaehlt=m=='rennen'||m=='mp-rennen'||m=='mp-ball';S.laeuft=!zaehlt;S.start=zaehlt?3.4:0;if(!m.startsWith('mp-'))botsWeg();
  $('zeit').textContent=/frei$/.test(m)?'':m=='mp-ball'?'':zeitText(0);$('wurf').hidden=!(m=='frei'||m=='mp-ball'||m=='mp-frei');$('rang').hidden=!MP();$('rang').textContent='';zielText();zeige('hud');{const e=document.querySelectorAll('.stick em'),f=DR().flug;e[0].textContent=f?'Steigen und Lenken':'Höhe und Drehen';e[1].textContent=f?'Gas und Lenken':'Fliegen'}
  const t={frei:'Guten Flug!',sterne:'Los geht’s!',pakete:'Erst zum Platz!','mp-frei':'Guten Flug!'}[m];if(t)ruf(t)};
@@ -98,7 +98,8 @@ const fertig=()=>{const m=S.modus;S.laeuft=false;loslassen();
  melodie([523,659,784,1047]);feuerwerk(4);setTimeout(()=>{if(S.modus==m&&!S.laeuft)zeige('ende')},1700)};
 const endeMP=()=>{const l=rangliste(),i=l.findIndex(a=>a.ich);$('e-titel').textContent=i==0?'Gewonnen!':`Platz ${i+1} von ${l.length}`;$('e-zeit').hidden=runde.art=='ball';$('e-zeit').textContent=zeitText(S.t);$('e-text').textContent=runde.art=='ball'?`${punkte(mich())} Treffer mit ${DR().name}`:l.every(a=>a.fertig)?'Alle sind im Ziel':'Die anderen fliegen noch';listeZeichnen($('e-liste'),l);const w=mpWarten();$('nochmal').disabled=!!w;$('nochmal').textContent=w||'Nochmal';$('e-menue').textContent='Zurück'};
 
-const zielpunkt=()=>{const m=S.modus;if(m=='rennen'||m=='mp-rennen')return TORE[S.n]?.p;if(m=='mp-ball'||m=='mp-frei')return S.ziel?.p||null;if(m=='pakete')return S.n<5?(S.last?V.add(ZIELE[S.n],[0,1.5,0]):[DEPOT[0],boden(...DEPOT)+1.5,DEPOT[1]]):null;
+const DORFZIEL=[0,34,-30];
+const zielpunkt=()=>{const m=S.modus;if(m=='rennen'||m=='mp-rennen')return TORE[S.n]?.p;if(m=='mp-ball'||m=='mp-frei'||m=='frei')return S.ziel?.p||(hypot(S.p[0],S.p[2])>330?DORFZIEL:null);if(m=='pakete')return S.n<5?(S.last?V.add(ZIELE[S.n],[0,1.5,0]):[DEPOT[0],boden(...DEPOT)+1.5,DEPOT[1]]):null;
  if(m=='sterne'){let b=null,d=1e9;STERNORTE.forEach((p,i)=>{const e=V.weit(p,S.p);if(S.sterne[i]&&e<d){d=e;b=p}});return b}return null};
 
 const schritt=dt=>{
@@ -113,8 +114,7 @@ const schritt=dt=>{
  const ax=(ziel[0]-S.v[0])/vm,az=(ziel[2]-S.v[2])/vm,vor=(-s*ax-c*az)*.45+(-s*S.v[0]-c*S.v[2])/vm*.3,seit=(c*ax-s*az)*.45+(c*S.v[0]-s*S.v[2])/vm*.3,w=1-exp(-dt*8);
  S.nick=mix(S.nick,-clamp(vor,-.7,.7),w);S.roll=mix(S.roll,-clamp(seit,-.7,.7)+S.dreh*.07+(S.hitT>.7?sin(S.hitT*22)*.35:0),w)}
  const alt=[...S.p];for(let i=0;i<3;i++)S.p[i]+=S.v[i]*dt;
- const r=hypot(S.p[0],S.p[2]);if(r>290){const f=(r-290)*.9;S.v[0]-=S.p[0]/r*f*dt*6;S.v[2]-=S.p[2]/r*f*dt*6;if(r>315&&!S.rand){S.rand=1;ruf('Funk wird schwach, umdrehen!',1600)}}else S.rand=0;
- S.p[1]=min(S.p[1],boden(S.p[0],S.p[2])+110,190);
+ if(S.p[1]>690){S.p[1]=690;S.v[1]=min(0,S.v[1])}
  const b=boden(S.p[0],S.p[2])+(S.last?1.05:.32);if(S.p[1]<b){S.p[1]=b;if(S.v[1]<-5)rums(-S.v[1]);S.v[1]=max(0,-S.v[1]*.2);S.v[0]*=1-dt*2;S.v[2]*=1-dt*2;if(D.flug){S.steig=max(S.steig,0);S.schub*=1-dt*1.2}if(V.len(S.v)>4&&zufall()<dt*30)funke(S.p[0],b-.2,S.p[2],(zufall()-.5)*3,1.8,(zufall()-.5)*3,.7,6,[.95,.97,1],.25,1)}
  const h=stoss(S.p,.4);if(h){S.p=V.add(S.p,h[1],h[0]);const vn=V.dot(S.v,h[1]);if(vn<0){S.v=V.add(S.v,h[1],-vn*1.45);if(vn<-3)rums(-vn);if(D.flug)S.schub=clamp(V.dot(S.v,nase(S.yaw,0)),-6,S.schub*.55)}}
  S.stossT-=dt;S.ruck*=exp(-dt*6);
