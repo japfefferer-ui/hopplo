@@ -6,7 +6,7 @@ const neuerCode=()=>Array.from({length:4},()=>CODEZEICHEN[floor(Math.random()*CO
 const codeSauber=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const peerLaden=()=>new Promise((ok,nein)=>{if(window.Peer)return ok();const urls=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
  const weiter=()=>{const u=urls.shift();if(!u)return nein(new Error('Der Vermittlungsdienst ist nicht erreichbar.'));const s=document.createElement('script');s.src=u;s.onload=()=>window.Peer?ok():weiter();s.onerror=weiter;document.head.append(s)};weiter()});
-const KEIN_NETZ='Keine Verbindung. Bist du online?',KEIN_RAUM='Den Raum finde ich nicht. Stimmt der Code, und ist er noch offen?';
+const KEIN_NETZ='Keine Verbindung. Bist du online?',KEIN_RAUM='Den Raum finde ich nicht. Stimmt der Code, und ist er noch offen?',KEIN_WEG='Der Raum ist da, aber die Direktverbindung klappt nicht. Geht beide ins selbe WLAN oder probiert mobile Daten.';
 
 const funkRaum=async(code,gastgeber)=>{await peerLaden();
  const ich='d'+Math.random().toString(36).slice(2,11),leute=new Map(),hoerer=[],verb=new Map(),geaendert=new Set();let mein={},nr=0,peer=null,host=null,zu=false,gemeldet=false,zuletzt=jetzt(),takt,versuche=0,neuT;
@@ -20,7 +20,7 @@ const funkRaum=async(code,gastgeber)=>{await peerLaden();
  const schluss=grund=>{if(zu)return;if(gastgeber)for(const c of verb.keys())senden(c,{t:'ende'});zu=true;clearInterval(takt);clearTimeout(neuT);const p=peer;setTimeout(()=>{try{p?.destroy()}catch{}},gastgeber?250:0);for(const h of hoerer)h[1]?.(grund)};
 
  /* Gastgeber: nimmt Verbindungen an und verteilt 15-mal pro Sekunde, was sich geändert hat */
- const annehmen=c=>{const v={id:null,s:0,t:jetzt(),voll:true};c.on('open',()=>{if(verb.size>=FUNK_MAX-1){senden(c,{t:'voll'});setTimeout(()=>c.close(),400);return}verb.set(c,v)});
+ const annehmen=c=>{const v={id:null,s:0,t:jetzt(),voll:true};const auf=()=>{if(verb.has(c))return;if(verb.size>=FUNK_MAX-1){senden(c,{t:'voll'});setTimeout(()=>c.close(),400);return}verb.set(c,v)};if(c.open)auf();else c.on('open',auf);
   c.on('data',m=>{if(!gut(m)||m.t!='ich'||!verb.has(c)||m.id==ich)return;if(!v.id){for(const[k,w]of verb)if(w.id==m.id){verb.delete(k);try{k.close()}catch{}}v.id=m.id}if(m.id!=v.id||!(m.s>v.s))return;if(JSON.stringify(m.p).length>4096)return;v.s=m.s;v.t=jetzt();if(!leute.has(v.id))for(const w of verb.values())w.voll=true;leute.set(v.id,eintrag(v.id,m.p,false));geaendert.add(v.id);melde()});
   const weg=()=>{if(!verb.delete(c))return;if(v.id&&![...verb.values()].some(w=>w.id==v.id)){leute.delete(v.id);melde()}};c.on('close',weg);c.on('error',weg)};
  const verteilen=()=>{const t=jetzt();for(const v of verb.values())if(v.id&&t-v.t>9000&&leute.has(v.id)){leute.delete(v.id);melde()}
@@ -28,7 +28,7 @@ const funkRaum=async(code,gastgeber)=>{await peerLaden();
 
  /* Gast: hört dem Gastgeber zu und verbindet sich neu, wenn es hakt */
  const nrVon=new Map();
- const verbinden=()=>new Promise((ok,nein)=>{const c=peer.connect(FUNK+code,{reliable:false,serialization:'json'});let fertig=false;const uhr=setTimeout(()=>{if(!fertig){fertig=true;try{c.close()}catch{}nein(new Error(KEIN_RAUM))}},12000);
+ const verbinden=()=>new Promise((ok,nein)=>{const c=peer.connect(FUNK+code,{reliable:false,serialization:'json'});let fertig=false;const uhr=setTimeout(()=>{if(!fertig){fertig=true;try{c.close()}catch{}nein(new Error(KEIN_WEG))}},14000);
   c.on('open',()=>{host=c;zuletzt=jetzt();nrVon.clear();senden(c,{t:'ich',id:ich,s:++nr,p:mein})});
   c.on('data',m=>{if(!m||typeof m!='object'||host!=c)return;zuletzt=jetzt();if(m.t=='voll'){fertig=true;clearTimeout(uhr);nein(new Error('Der Raum ist voll.'));return}if(m.t=='ende'){schluss('Der Raum wurde geschlossen.');return}
    if(m.t!='alle'||!Array.isArray(m.da)||!Array.isArray(m.l))return;if(!fertig){fertig=true;clearTimeout(uhr);ok()}const da=new Set(m.da.slice(0,FUNK_MAX).map(String));if(!(m.s<(nrVon.get('')||0))){nrVon.set('',m.s);for(const k of leute.keys())if(k!=ich&&!da.has(k))leute.delete(k)}

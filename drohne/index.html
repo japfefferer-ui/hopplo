@@ -168,7 +168,7 @@ li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-item
 <script>
 /* Erst den Titel zeigen, dann das Dorf bauen: die Teile werden der Reihe nach geladen */
 const TEILE=['basis','dorf','teile','ton','spiel','freunde','funk','bild','start'];
-const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=6bc88122`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
+const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=1453adf6`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
 setTimeout(()=>lade(0),60);
 </script>
 </body>
