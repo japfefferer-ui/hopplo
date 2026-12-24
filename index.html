@@ -106,7 +106,7 @@ h1,.overlay h2,.btn,.chip,.grid button{text-transform:uppercase}
 .pad.duo[data-p="0"]{--tc:var(--red)} .pad.duo[data-p="1"]{--tc:var(--blue)}
 
 /* start page */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px,1.6cqmin,12px);width:min(100%,700px)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(4px,1.6cqmin,12px);width:min(100%,880px)}
 .card{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:clamp(5px,1.6cqmin,10px);margin:4px 4px 10px;border:0;background:var(--panel);color:var(--fg);font-family:var(--font);font-size:inherit;cursor:pointer;
   box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),0 8px 0 0 #0c0b18}
 .card:hover{background:#2f2b52}
@@ -259,7 +259,7 @@ button.chip{border:0;font-family:var(--font);color:var(--fg);cursor:pointer;font
 </style>
 
 <div class="wrap">
-  <header><h1>HOPPLO</h1><span>Piraten-Spielekiste · Abenteuer · Affenrennen · Escape-Insel</span></header>
+  <header><h1>HOPPLO</h1><span>Piraten-Spielekiste · Abenteuer · Affenrennen · Escape-Insel · Drohnenflug</span></header>
   <div class="stage" id="stage">
     <canvas id="game" width="640" height="384" aria-label="Spielfeld"></canvas>
     <div class="top">
@@ -311,6 +311,7 @@ button.chip{border:0;font-family:var(--font);color:var(--fg);cursor:pointer;font
         <button class="card" id="gJump" type="button"><canvas width="96" height="64" aria-hidden="true"></canvas><div><b>Abenteuer</b><span>Jump'n'Run · 50 Level · Bosse</span></div></button>
         <button class="card" id="gKart" type="button"><canvas width="96" height="64" aria-hidden="true"></canvas><div><b>Affenrennen</b><span>Kart-Rennen · 12 Strecken · Cups</span></div></button>
         <button class="card" id="gEsc" type="button"><canvas width="96" height="64" aria-hidden="true"></canvas><div><b>Escape-Insel</b><span>Rätsel-Koop · 8 Kapitel · Chat</span></div></button>
+        <button class="card" id="gDro" type="button"><canvas width="96" height="64" aria-hidden="true"></canvas><div><b>Drohnenflug</b><span>3D-Weihnachtsdorf · 7 Drohnen · Online</span></div></button>
       </div>
       <div class="row">
         <span class="nameRow"><label for="nameIn">Dein Name</label><input class="nameIn" id="nameIn" maxlength="12" placeholder="Dein Name" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-label="Dein Name"></span>
@@ -387,6 +388,7 @@ button.chip{border:0;font-family:var(--font);color:var(--fg);cursor:pointer;font
         <div><b>Gut zu wissen:</b> Mit Power-up kostet ein Treffer nur das Power-up. Fahnen sind Checkpoints. Fässer mit Trommel schleudern dich hoch. Mehrere Gegner am Stück plattspringen gibt Bonus-Münzen, 50 Münzen geben ein Herz.</div>
         <div><b>Affenrennen:</b> Gas geht von allein. Lenken mit <kbd>A</kbd> <kbd>D</kbd> oder den Pfeiltasten, driften mit <kbd>Leertaste</kbd>, Item mit <kbd>E</kbd> oder <kbd>Enter</kbd>, bremsen mit <kbd>S</kbd>. Lang driften gibt einen Turbo, dicht hinter einem anderen Affen fährst du im Windschatten schneller. Mit <kbd>R</kbd> setzt du dich zurück auf die Strecke. Fahrer und Wagen wählst du im Rennmenü: leichte Wagen kommen schneller in Fahrt, schwere sind am Ende schneller und schubsen stärker. Zu zweit driftet Spieler 1 mit der linken Umschalttaste und nutzt Items mit <kbd>W</kbd>, Spieler 2 nimmt die rechte Umschalttaste und <kbd>↑</kbd>. Wie steil du driftest, stellst du im Rennmenü ein (Sanft, Flach, Mittel, Steil). Am Handy lenkst du links und hast rechts die Knöpfe für Drift und Item. <b>Items:</b> Bananenschale, Bananen-Trio, Kokosnuss (sucht sich ein Ziel), Kokos-Trio (drei Nüsse nacheinander), Kanonenkugel (fliegt geradeaus), Kanonensalve (drei Kugeln im Fächer), Heckkanone (schießt nach hinten), Pulverfass (explodiert, wenn jemand drüberfährt), Falsche Kiste (sieht aus wie eine Item-Box), Papagei (fliegt zum Führenden), Hurrikan (wirbelt über die Strecke), Flaute (bremst alle in deiner Nähe), Tintenwolke (blendet alle vor dir), Enterhaken (zieht dich zum Vordermann), Rückenwind, Sturm-Trio (3 kurze Turbos), Goldbanane, Fass-Schild und Anker. Online siehst du alle Strecken schon in der Lobby, alle dürfen abstimmen, der Host entscheidet.</div>
         <div><b>Escape-Insel:</b> Laufen mit <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> oder den Pfeiltasten, ansehen und benutzen mit <kbd>E</kbd>, Logbuch mit <kbd>Q</kbd>, Chat mit <kbd>Enter</kbd>. Am Handy gibt es links ein Steuerfeld und rechts einen Knopf. Online liest jeder in Hinweisen etwas anderes, und manche Bannkreise lassen nur einen Teil der Crew durch. Ihr kommt nur weiter, wenn ihr euch im Chat sagt, was ihr seht. Falsche Versuche und Tipps kosten Zeit. Es gibt zwei Inseln mit zusammen acht Kapiteln und drei Schwierigkeitsstufen (Leicht, Normal, Schwer). Wer gar nicht weiterkommt, kann im Logbuch die Lösung aufdecken, das kostet mehr Zeit als ein Tipp und geht auf Schwer nicht.</div>
+        <div><b>Drohnenflug:</b> Am Handy links Höhe und Drehen, rechts Fliegen. Am PC <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> für Höhe und Drehen, Pfeiltasten zum Fliegen, Schneeball mit <kbd>Leertaste</kbd>. Online geht es dort über einen eigenen Raumcode.</div>
         <div><b>Emotes:</b> Tasten <kbd>1</kbd> bis <kbd>6</kbd> oder das Smiley oben rechts zeigen eine Sprechblase über deinem Affen oder Piraten. Online sehen alle sie.</div>
         <div><b>Profil:</b> Statistik, Abzeichen und dein Spielstand-Code für ein anderes Gerät. Am Handy gibt es dort Vibration, Neigungssteuerung und den App-Modus.</div>
         <div><b>Edelsteine:</b> In jedem Level liegen 3. Damit schaltest du neue Hüte frei. Jedes zehnte Level endet mit einem Boss. Davor steht eine dunkle Waffenkiste mit Bombe drauf: Sie gibt dir die Kanone, so oft du willst.</div>
@@ -399,7 +401,7 @@ button.chip{border:0;font-family:var(--font);color:var(--fg);cursor:pointer;font
       <h2 class="sm">INFO</h2>
       <div class="txt">
         <div>Hopplo ist ein privates Hobby-Projekt ohne Werbung, ohne Tracking und ohne Cookies. Figuren, Grafiken, Musik und Level sind selbst gemacht.</div>
-        <div><b>Daten:</b> Dein Spielstand liegt nur in deinem Browser. Im Online-Modus verbinden sich die Geräte direkt miteinander. Dabei sehen deine Mitspieler und der Vermittlungsdienst PeerJS deine IP-Adresse. Chat-Nachrichten gehen nur an die Geräte in deinem Raum und werden nirgends gespeichert. Dein Name bleibt in deinem Browser und geht nur an die Mitspieler in deinem Raum. Die Seite selbst wird von GitHub ausgeliefert.</div>
+        <div><b>Daten:</b> Dein Spielstand liegt nur in deinem Browser. Im Online-Modus verbinden sich die Geräte direkt miteinander. Dabei sehen deine Mitspieler und der Vermittlungsdienst PeerJS deine IP-Adresse. Chat-Nachrichten gehen nur an die Geräte in deinem Raum und werden nirgends gespeichert. Dein Name bleibt in deinem Browser und geht nur an die Mitspieler in deinem Raum. Die Seite selbst wird von GitHub ausgeliefert. Der Drohnenflug lädt zusätzlich seine Schriften von Google.</div>
       </div>
       <button class="btn alt sm" data-back type="button">Zurück</button>
     </div>
@@ -6195,6 +6197,7 @@ function openOnline(g,from){ lobbyGame = g; onFrom = from; onMsg(onGithub ? 'Ein
 $('gJump').onclick = () => goHome('jump');
 $('gKart').onclick = () => goHome('kart');
 $('gEsc').onclick = () => goHome('esc');
+$('gDro').onclick = () => { location.href = 'drohne/'; }; // eigene Seite im selben Repo
 $('hubOn').onclick = () => openOnline(curGame,'hubOv');
 function hubArt(){
   const put = (id,c) => { const g = $(id).querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0,0,96,64); g.drawImage(c,0,0); };
@@ -6207,6 +6210,15 @@ function hubArt(){
     g.fillStyle = '#f1d58a'; g.fillRect(39,0,18,19); at(g,40,-4,q => EOA.gate('#6b3f1b','lock')[2](q));
     at(g,6,40,q => EOA.bottle[2](q)); at(g,70,16,q => EOA.lever(false,'#ffc94a')[2](q)); at(g,60,44,q => EOA.plate(false)[2](q));
     at(g,20,26,q => pirateArt(q,0,0,0)); at(g,90,32,q => pirateArt(q,1,2,0),-1); at(g,44,36,q => EOA.key('#ffd84a')[2](q)); }));
+  put('gDro', pixelize(96,64,g => { const f = (c,x,y,w,h) => { g.fillStyle = c; g.fillRect(x,y,w,h); }, p = (c,a) => { g.fillStyle = c; poly(g,a); g.fill(); };
+    f('#0d2242',0,0,96,64); f('#17386a',0,14,96,14); f('#2a5a94',0,28,96,14); p('rgba(70,220,150,.35)',[0,12,30,5,62,11,96,3,96,8,62,17,30,11,0,19]);
+    const r = mulberry32(9); for(let i=0;i<26;i++) f('#fff',r()*96|0,r()*22|0,1,1); el(g,80,11,6); g.fillStyle = '#fff6d8'; g.fill(); el(g,82,10,1.4); g.fillStyle = '#e4d6ad'; g.fill();
+    p('#5b7bb0',[0,40,14,20,26,34,42,16,60,36,74,24,96,40]); p('#eaf2ff',[8,29,14,20,19,26,14,28]); p('#eaf2ff',[35,24,42,16,49,24,42,27]); p('#eaf2ff',[68,29,74,24,81,29,74,31]);
+    f('#dfeaff',0,40,96,24); f('#f6faff',0,40,96,1.5); f('#b9cdea',0,55,96,9);
+    p('#7a4a2d',[62,34,90,34,90,50,62,50]); f('#5b3620',62,41,28,1); p('#f4f8ff',[58,35,76,22,94,35,94,38,76,26,58,38]); for(const x of [65,73,82]){ f('#ffd46a',x,37,5,5); f('#7a4a2d',x+2,37,1,5); } f('#c4262a',74,43,5,7); for(let i=0;i<6;i++) f(['#ff5a40','#ffd24a','#5ab8ff'][i%3],60+i*6,i<3 ? 35-i*4 : 23+(i-3)*4.5,1.6,1.6);
+    p('#1f5a43',[14,22,22,36,6,36]); p('#2a6e50',[14,28,25,46,3,46]); p('#1f5a43',[14,36,28,54,0,54]); f('#5b3620',12.5,54,3,4); for(const [x,y,c] of [[14,27,'#ffd24a'],[10,34,'#ff5a40'],[18,34,'#5ab8ff'],[7,43,'#ffd24a'],[14,41,'#ff7fc0'],[21,43,'#ff5a40'],[5,51,'#5ab8ff'],[12,50,'#ffd24a'],[22,51,'#74e88a']]) f(c,x-1,y-1,2.2,2.2); f('#ffd84a',12.8,18,2.6,6); f('#ffd84a',11,19.8,6.2,2.4);
+    el(g,46,57,11,2.2); g.fillStyle = 'rgba(30,50,90,.35)'; g.fill(); f('#20262e',34,37,24,2.2); f('#20262e',33,33,3,5); f('#20262e',56,33,3,5); el(g,34.5,32.5,8,1.5); g.fillStyle = 'rgba(255,255,255,.85)'; g.fill(); el(g,57.5,32.5,8,1.5); g.fill(); el(g,46,38,8,5); g.fillStyle = '#e0302a'; g.fill(); el(g,46,35.5,5,2); g.fillStyle = '#ff7a68'; g.fill(); el(g,46,40,2.6); g.fillStyle = '#101820'; g.fill(); el(g,46,40,1.2); g.fillStyle = '#7fd0ff'; g.fill(); f('#59ff86',33.5,38,2,2); f('#59ff86',56.5,38,2,2);
+    f('#2b8a55',42,44,8,7); f('#ffd24a',45.2,44,1.7,7); f('#ffd24a',42,46.6,8,1.6); }));
   const c = document.createElement('canvas'); c.width = 96; c.height = 64; const main = ctx, L = [];
   ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   try { ctx.fillStyle = '#3fa9f0'; ctx.fillRect(0,0,96,22); ctx.fillStyle = '#bfeeff'; ctx.fillRect(0,14,96,8); ctx.fillStyle = '#59b08f'; poly(ctx,[0,22,22,12,46,20,70,10,96,22]); ctx.fill();

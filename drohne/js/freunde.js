@@ -1,7 +1,7 @@
 /* Multiplayer: jeder teilt nur seinen eigenen Zustand (Presence). Es gibt keinen Chef-Rechner.
    Was von anderen kommt, wird immer erst geprüft und begrenzt. */
 const mp={room:null,an:false,name:'',ich:'ich',online:0,gesendet:0,maxId:0,geprueft:false};
-mp.name=(hole('drohne-name')||'').slice(0,14);
+mp.name=(hole('drohne-name')??(()=>{try{const n=JSON.parse(hole('hopplo.save')||'{}').name;return typeof n=='string'?n:''}catch{return''}})()).slice(0,14); /* wer in Hopplo schon einen Namen hat, behält ihn */
 const mich=()=>mp.ich,zahl=(v,a,b,s=0)=>typeof v=='number'&&isFinite(v)?clamp(v,a,b):s,q1=v=>round(v*20)/20,q2=v=>round(v*100)/100;
 const mpDa=()=>[...andere.values()].filter(a=>!a.bot&&a.da);
 const mpSenden=(sofort=false)=>{if(!mp.room||!mp.an)return;const t=jetzt(),takt=S.modus?68:700;if(!sofort&&t-mp.gesendet<takt)return;mp.gesendet=t;
@@ -13,7 +13,7 @@ const mpEmpfang=peers=>{const da=new Set();mp.online=0;
  for(const p of peers){if(p.sameTab){mp.ich=p.peer;continue}if(p.kind!='viewer')continue;mp.online++;const q=p.presence||{};if(!mp.an||q.an!==1)continue;da.add(p.peer);
   let a=andere.get(p.peer);if(!a){a=drohneNeu(p.peer,{});andere.set(p.peer,a);if(S.zeigt!='lobby'&&S.modus=='mp-frei')ruf('Jemand ist dazugekommen',900)}
   if(a.roh===q)continue;a.roh=q;a.name=typeof q.n=='string'&&q.n.trim()?q.n.slice(0,14):'Wichtel';a.d=zahl(q.d,0,DROHNEN.length-1)|0;a.f=zahl(q.f,0,LACKE.length-1)|0;
-  if(Array.isArray(q.k)&&q.k.length>=9){const k=q.k;a.z={p:[zahl(k[0],-400,400),zahl(k[1],-20,320),zahl(k[2],-400,400)],v:[zahl(k[3],-45,45),zahl(k[4],-45,45),zahl(k[5],-45,45)],yaw:zahl(k[6],-7,7),nick:zahl(k[7],-1.5,1.5),roll:zahl(k[8],-1.5,1.5)};a.zt=jetzt();if(!a.da){a.p=[...a.z.p];a.yaw=a.z.yaw}a.da=true}else{a.da=false;a.z=null;a.p=[0,-50,0]}
+  if(Array.isArray(q.k)&&q.k.length>=9){const k=q.k;a.z={p:[zahl(k[0],-400,400),zahl(k[1],-20,320),zahl(k[2],-400,400)],v:[zahl(k[3],-75,75),zahl(k[4],-45,45),zahl(k[5],-75,75)],yaw:zahl(k[6],-7,7),nick:zahl(k[7],-1.5,1.5),roll:zahl(k[8],-1.5,1.5)};a.zt=jetzt();if(!a.da){a.p=[...a.z.p];a.yaw=a.z.yaw}a.da=true}else{a.da=false;a.z=null;a.p=[0,-50,0]}
   if(Array.isArray(q.z)){a.rid=zahl(q.z[0],0,1e9);a.n=zahl(q.z[1],0,TORE.length)|0;a.t=zahl(q.z[2],0,36e3);a.fertig=q.z[3]===1&&a.n>=TORE.length;a.fliegt=q.z[4]===1}else{a.rid=0;a.fertig=false;a.fliegt=false}
   if(Array.isArray(q.h)&&q.h[0]===runde.id&&q.h[1]&&typeof q.h[1]=='object'){a.getroffen??={};for(const k of Object.keys(q.h[1]).slice(0,40))a.getroffen[k]=max(a.getroffen[k]||0,zahl(q.h[1][k],0,400)|0)}
   if(Array.isArray(q.b)&&S.modus)for(const b of q.b.slice(0,4)){if(!Array.isArray(b)||b.length<8)continue;const id=zahl(b[0],0,1e9);if(a.schuesse.has(id))continue;a.schuesse.add(id);const v=[4,5,6].map(i=>zahl(b[i],-70,70)),l=V.len(v)||1,n=ball(p.peer,[zahl(b[1],-400,400),zahl(b[2],-20,320),zahl(b[3],-400,400)],[0,0,0],[0,0,0],typeof b[8]=='string'?b[8]:'',1);n.v=v;for(let t=0;t<min(.5,zahl(b[7],0,900)/1000);t+=.03)ballSchritt(n,.03);if(l<5)n.l=9}

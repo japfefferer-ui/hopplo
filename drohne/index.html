@@ -41,10 +41,11 @@ li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-item
 #modi b,.gross b{font:700 20px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;display:block}
 #modi small,.gross small{font-size:14.500px;line-height:1.2;color:var(--matt);font-weight:500}
 .gross{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;min-height:64px;gap:10px}.gross.rot small{color:#ffe0d4}.gross i{font:600 16px/1 "Barlow Semi Condensed",sans-serif;color:var(--gold)}
+#m-hopplo{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;padding:6px 16px 6px 10px;font-size:16px;color:inherit;text-decoration:none;text-shadow:none}#m-hopplo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #m-laden{align-self:center;margin:auto;text-align:center;font-size:18px}
 </style>
 <main id="menue" class="schicht">
- <header class="kopf"><h1 class="titel">Drohnenflug im Bergdorf</h1></header>
+ <header class="kopf"><h1 class="titel">Drohnenflug im Bergdorf</h1><a class="knopf" id="m-hopplo" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Alle Spiele</a></header>
  <p id="m-laden">Das Dorf wird eingeschneit …</p>
  <div class="unten" id="m-unten" hidden>
   <button class="knopf rot gross" id="m-freunde"><span><b>Mit Freunden</b><small>Wettrennen und Schneeballschlacht</small></span><i id="m-online"></i></button>
@@ -167,7 +168,7 @@ li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-item
 <script>
 /* Erst den Titel zeigen, dann das Dorf bauen: die Teile werden der Reihe nach geladen */
 const TEILE=['basis','dorf','teile','ton','spiel','freunde','funk','bild','start'];
-const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=65ba3b3c`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
+const lade=i=>{if(i==TEILE.length)return;const s=document.createElement('script');s.src=`js/${TEILE[i]}.js?v=6bc88122`;s.onload=()=>lade(i+1);s.onerror=()=>{document.getElementById('m-laden').textContent='Das Laden hat nicht geklappt. Lade die Seite bitte neu.'};document.body.append(s)};
 setTimeout(()=>lade(0),60);
 </script>
 </body>

@@ -46,7 +46,8 @@ const bild=t=>{requestAnimationFrame(bild);const roh=t-vorher;vorher=t;if(docume
 document.addEventListener('visibilitychange',()=>{if(document.hidden){loslassen();AC?.suspend()}else AC?.resume()});
 addEventListener('resize',()=>{groesse();if(S.zeigt=='hud')sticksHeim()});
 
-if(!gl){const f=document.createElement('div');f.id='fehler';f.textContent='Dein Browser kann hier kein 3D (WebGL 2) anzeigen. Probier es mit einem aktuellen Safari oder Chrome.';document.body.append(f);$('m-laden').remove()}
+/* ?ohne3d: nur zum Testen der Verbindung in Browsern ohne WebGL */
+if(!gl&&!/[?&]ohne3d\b/.test(location.search)){const f=document.createElement('div');f.id='fehler';f.textContent='Dein Browser kann hier kein 3D (WebGL 2) anzeigen. Probier es mit einem aktuellen Safari oder Chrome.';document.body.append(f);$('m-laden').remove()}
 else{$('m-laden').remove();$('m-unten').hidden=false;bestZeigen();mpVerbinden();
  const los=d=>{if(d?.modus){starte(d.modus);Object.assign(S,{p:d.p,yaw:d.yaw,n:d.n,t:d.t,last:d.last,sterne:d.sterne,start:0,laeuft:true});zielText()}else if(d?.lobby)mpAn();funkZeigen();funkAusLink();requestAnimationFrame(bild);zeichne(.016);cv.classList.add('da')};
  const heiss=window.claude?.hot;heiss?.snapshot?.(()=>({modus:S.laeuft&&!MP()?S.modus:null,lobby:mp.an,p:S.p,yaw:S.yaw,n:S.n,t:S.t,last:S.last,sterne:S.sterne}));
