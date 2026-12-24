@@ -89,10 +89,10 @@ let bw=1,bh=1;groesse=()=>{bw=max(1,round(innerWidth*qual));bh=max(1,round(inner
 const BUEHNE=[.8,boden(.8,9.500)+2.9,9.5];let bk=3.6,by=.6;
 const kamera=dt=>{let p,f,u,r;
  if(!S.modus){const h=S.zeigt=='hangar',hoch=innerWidth<innerHeight,k=1-exp(-dt*5);bk=mix(bk,(h?2.15:3)*(hoch?1:1.12),k);by=mix(by,h?.42:.5,k);const a=.12+(RUHIG?0:sin(uhr*.16)*.16);p=[BUEHNE[0]+sin(a)*bk,BUEHNE[1]+by,BUEHNE[2]+cos(a)*bk];f=V.norm(V.sub(V.add(BUEHNE,[0,h?.0:.42,0]),p));r=V.norm(V.cross(f,[0,1,0]));u=V.cross(r,f)}
- else if(S.fpv){const n=S.nick*.55-.02,k=RUHIG?0:S.roll*.75,c=cos(S.yaw),s=sin(S.yaw);f=[-s*cos(n),sin(n),-c*cos(n)];const r0=[c,0,-s],u0=V.cross(r0,f);r=V.add(V.mal(r0,cos(k)),u0,sin(k));u=V.cross(r,f);p=V.add(V.add(S.p,f,.55),[0,.08,0])}
- else{S.cam??={yaw:S.yaw,d:4,y:S.p[1]};const K=S.cam;K.yaw+=(S.yaw-K.yaw)*(1-exp(-dt*6));K.y+=(S.p[1]-K.y)*(1-exp(-dt*9));let d=3.5+hypot(S.v[0],S.v[2])*.045;const s=sin(K.yaw),c=cos(K.yaw),P=q=>[S.p[0]+s*q,K.y+.55+q*.27,S.p[2]+c*q];
+ else if(S.fpv){const n=S.nick*(DR().flug?.9:.55)-.02,k=RUHIG?0:S.roll*(DR().flug?.9:.75),c=cos(S.yaw),s=sin(S.yaw);f=[-s*cos(n),sin(n),-c*cos(n)];const r0=[c,0,-s],u0=V.cross(r0,f);r=V.add(V.mal(r0,cos(k)),u0,sin(k));u=V.cross(r,f);p=V.add(V.add(S.p,f,.55),[0,.08,0])}
+ else{S.cam??={yaw:S.yaw,d:4,y:S.p[1]};const K=S.cam;K.yaw+=(S.yaw-K.yaw)*(1-exp(-dt*6));K.y+=(S.p[1]-K.y)*(1-exp(-dt*9));let d=3.5+hypot(S.v[0],S.v[2])*.045;const s=sin(K.yaw),c=cos(K.yaw);K.st=mix(K.st||0,DR().flug?S.steig*.62:0,1-exp(-dt*4));const kv=cos(K.st),ks=sin(K.st),P=q=>[S.p[0]+s*q*kv,K.y+.55+q*(.27-ks),S.p[2]+c*q*kv];
   for(let q=.8;q<d;q+=.4){const z=P(q);if(stoss(z,.15)||z[1]<boden(z[0],z[2])+.2){d=max(1.1,q-.4);break}}K.d=d<K.d?mix(K.d,d,1-exp(-dt*16)):mix(K.d,d,1-exp(-dt*3));p=P(K.d);p[1]=max(p[1],boden(p[0],p[2])+.35);
-  f=V.norm(V.sub(V.add([S.p[0],K.y+.35,S.p[2]],[-s,0,-c],3),p));r=V.norm(V.cross(f,[0,1,0]));u=V.cross(r,f);const k=RUHIG?0:S.roll*.14;r=V.add(V.mal(r,cos(k)),u,sin(k));u=V.cross(r,f)}
+  f=V.norm(V.sub(V.add([S.p[0],K.y+.35,S.p[2]],[-s*kv,ks,-c*kv],3),p));r=V.norm(V.cross(f,[0,1,0]));u=V.cross(r,f);const k=RUHIG?0:S.roll*(DR().flug?.38:.14);r=V.add(V.mal(r,cos(k)),u,sin(k));u=V.cross(r,f)}
  if(S.ruck>.02)p=V.add(p,[sin(uhr*61),sin(uhr*73),sin(uhr*57)],S.ruck*.12);return{p,f,u,r}};
 
 const EINS=modell(0,0,0),AUS=[1,1,1,0];
@@ -119,9 +119,9 @@ zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,weite=panel||RUHIG?1:1+sm
  /* Modus-Teile */
  if(S.modus=='rennen'||S.modus=='mp-rennen')TORE.forEach((g,i)=>{if(i<S.n)return;const a=i==S.n,b=i==S.n+1,y=boden(g.p[0],g.p[2]);if(!nahe(g.p[0],g.p[2],300)&&!a)return;teil(G.KR,modell(...g.p,g.yaw),AUS,a?.28:.06);teil(G.RI,modell(...g.p,g.yaw),a?[1,.82,.32,1]:b?[1,.36,.26,1]:[.35,.5,.62,1],a?1:b?.7:.25);const h=g.p[1]-TR-.75-y;if(h>0)teil(G.PF,modell(g.p[0],y-.3,g.p[2],g.yaw,0,0,.34,h+.3,.34))});
  if(S.modus=='sterne')STERNORTE.forEach((p,i)=>{if(S.sterne[i])teil(G.ST,modell(p[0],p[1]+sin(uhr*2+i)*.12,p[2],uhr*1.6+i),AUS,.85)});
- const flieger=[];if(panel)flieger.push([BUEHNE[0],BUEHNE[1]+sin(uhr*1.7)*.04,BUEHNE[2],(RUHIG?.6:uhr*(S.zeigt=='hangar'?.7:.35)+.6),sin(uhr*1.1)*.05,cos(uhr*.9)*.05,S.d,S.f]);else if(!S.fpv)flieger.push([...M,S.yaw,S.nick,S.roll,S.d,S.f]);
- for(const a of andere.values())if(a.da&&S.modus&&nahe(a.p[0],a.p[2],260))flieger.push([...a.p,a.yaw,a.nick,a.roll+(a.hitT>.6?sin(a.hitT*22)*.4:0),a.d,a.f]);
- for(const q of flieger){const d=DROHNEN[q[6]],m=q.m=modell(q[0],q[1],q[2],q[3],q[4],q[5],d.gross),a=LACKE[q[7]];teil(G['D_'+d.id],m,AUS,panel?.10:.16,a);if(hypot(q[0]-K.p[0],q[2]-K.p[2])<40)d.props.forEach((p,i)=>teil(G.RO,mul(m,modell(p[0],p[1]+.02,p[2],uhr*(41+i)*(i%2?1:-1),0,0,p[3])),AUS,.1,a))}
+ const flieger=[];if(panel)flieger.push([BUEHNE[0],BUEHNE[1]+sin(uhr*1.7)*.04,BUEHNE[2],(RUHIG?.6:uhr*(S.zeigt=='hangar'?.7:.35)+.6),sin(uhr*1.1)*.05,cos(uhr*.9)*.05,S.d,S.f,DR().flug&&!RUHIG?smooth(-.2,.5,sin(uhr*.8)):0]);else if(!S.fpv)flieger.push([...M,S.yaw,S.nick,S.roll,S.d,S.f,flugAnteil(S.d,S.v)]);
+ for(const a of andere.values())if(a.da&&S.modus&&nahe(a.p[0],a.p[2],260))flieger.push([...a.p,a.yaw,a.nick,a.roll+(a.hitT>.6?sin(a.hitT*22)*.4:0),a.d,a.f,flugAnteil(a.d,a.v)]);
+ for(const q of flieger){const d=DROHNEN[q[6]],m=q.m=modell(q[0],q[1],q[2],q[3],q[4],q[5],d.gross),a=LACKE[q[7]];teil(G['D_'+d.id],m,AUS,panel?.10:.16,a);if(hypot(q[0]-K.p[0],q[2]-K.p[2])<40)d.props.forEach((p,i)=>{const sp=uhr*(41+i)*(i%2?1:-1);if(d.flug){const k=mul(m,modell(p[0],p[1],p[2],0,-q[8]*1.5));teil(G.MO,k,AUS,.1,a);teil(G.RO,mul(k,modell(0,.03,0,sp,0,0,p[3])),AUS,.1,a)}else teil(G.RO,mul(m,modell(p[0],p[1]+.02,p[2],sp,0,0,p[3])),AUS,.1,a)})}
  if(S.last){const a=S.pendel,h=S.d==4?.62:.56;teil(G.GE,modell(M[0],M[1]-h,M[2],S.yaw,S.nick+a[0]*.4,S.roll+a[1]*.4,.52),AUS,.12)}
  if(S.modus=='pakete'&&!S.last&&S.n<5)teil(G.GE,modell(DEPOT[0],boden(...DEPOT)+.9+sin(uhr*2)*.06,DEPOT[1],uhr*.6,0,0,.8),AUS,.2);
  for(const b of baelle)teil(G.SB,modell(...b.p,0,0,0,.15),AUS,.5);
@@ -132,7 +132,7 @@ zeichne=dt=>{const asp=bw/bh,hoch=asp<1,panel=!S.modus,weite=panel||RUHIG?1:1+sm
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-3,-6);
  if(S.modus){const y=flaeche(M[0],M[2],M[1]+.3),ho=M[1]-y;liegend(M[0],y+.09,M[2],.7+ho*.035,[.01,.03,.08,clamp(.8-ho*.012,.25,.8)],y>boden(M[0],M[2])+.1?[0,1,0]:steigung(M[0],M[2]))}
  gl.disable(gl.POLYGON_OFFSET_FILL);
- for(const a of flieger){const m=a.m,A=[m[0],m[1],m[2]],B=[m[8],m[9],m[10]];for(const p of DROHNEN[a[6]].props){const o=mul(m,modell(p[0],p[1]+.025,p[2]));weich([o[12],o[13],o[14]],V.mal(A,p[3]),V.mal(B,p[3]),[.85,.92,1,.22],1)}}
+ for(const a of flieger){const m=a.m,k=mul(m,modell(0,0,0,0,DROHNEN[a[6]].flug?-a[8]*1.5:0)),A=[k[0],k[1],k[2]],B=[k[8],k[9],k[10]];for(const p of DROHNEN[a[6]].props){const o=DROHNEN[a[6]].flug?mul(mul(m,modell(p[0],p[1],p[2],0,-a[8]*1.5)),modell(0,.035,0)):mul(m,modell(p[0],p[1]+.025,p[2]));weich([o[12],o[13],o[14]],V.mal(A,p[3]),V.mal(B,p[3]),[.85,.92,1,.22],1)}}
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
  if(S.modus=='pakete'&&S.n<5){const z=S.last?ZIELE[S.n]:[DEPOT[0],boden(...DEPOT),DEPOT[1]],c=S.last?[.35,.9,.6]:[1,.75,.3],d=V.norm([z[0]-K.p[0],0,z[2]-K.p[2]]),s=[-d[2]*2,0,d[0]*2];weich([z[0],z[1]+22,z[2]],s,[0,22,0],[...c,.75],2);liegend(z[0],z[1]+.2,z[2],3.4,[...c,.9],steigung(z[0],z[2]))}
  /* Punkte: Rauch, Lichter, Funken, Schneefall */
